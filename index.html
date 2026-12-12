@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE BACKROOMS · LEVEL 0</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#080907;color:#d4d4b8;font-family:Inter,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{min-height:100vh;padding:32px 22px 48px}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;
+  color:#a6a78f;padding-bottom:24px;border-bottom:1px solid #303126}
+header a{color:inherit;text-decoration:none}
+header a:hover{color:#d4d4b8}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;
+  color:#a6a78f;padding:16px 0 8px}
+.bar{height:2px;background:#27291e;margin-bottom:26px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#a9ac87;transition:width .3s}
+.bar.low i{background:#dc8e7c}
+article{animation:fade .4s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:500;letter-spacing:2px;line-height:1.5;margin:12px 0 24px}
+p{font-size:15px;line-height:2.05;margin:0 0 18px;white-space:pre-wrap}
+ul.opts{list-style:none;display:flex;flex-direction:column;gap:16px;padding:0;margin:28px 0 0}
+button.opt{width:100%;text-align:left;background:#15160f;border:1px solid #36382a;color:#d4d4b8;
+  padding:17px 18px;display:flex;gap:16px;font:inherit;line-height:1.7;border-radius:2px;cursor:pointer;
+  transition:border-color .2s,background .2s}
+button.opt:hover:not(:disabled){border-color:#6b6f55;background:#1a1c12}
+button.opt:disabled{opacity:.45;cursor:default}
+button.opt .k{font-size:11px;color:#a6a78f;min-width:16px;letter-spacing:2px;padding-top:3px}
+button.opt .t{flex:1}
+button.opt .hint{display:block;font-size:11px;color:#8c8e78;letter-spacing:1px;margin-top:4px}
+.ghost{background:none;border:1px solid #36382a;color:#a6a78f;font:inherit;font-size:12px;letter-spacing:2px;
+  padding:12px 16px;border-radius:2px;cursor:pointer}
+.ghost:hover{color:#d4d4b8;border-color:#6b6f55}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid #303126;display:flex;flex-wrap:wrap;gap:14px;
+  justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px;color:#8c8e78}
+footer button{background:none;border:0;color:#a6a78f;font:inherit;font-size:11px;letter-spacing:1px;
+  cursor:pointer;text-decoration:underline;padding:0}
+footer button:hover{color:#d4d4b8}
+/* 背包 */
+.bag-btn{position:fixed;right:18px;bottom:18px;z-index:5;background:#15160f;border:1px solid #36382a;
+  color:#a6a78f;font:inherit;font-size:11px;letter-spacing:2px;padding:11px 14px;border-radius:2px;cursor:pointer}
+.bag-btn:hover{color:#d4d4b8;border-color:#6b6f55}
+.overlay{position:fixed;inset:0;background:rgba(5,6,4,.9);display:flex;align-items:center;justify-content:center;
+  padding:22px;z-index:10}
+.box{width:min(380px,100%);background:#101109;border:1px solid #303126;padding:22px}
+.box h2{font-size:13px;font-weight:500;letter-spacing:2px;color:#a6a78f;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cell{aspect-ratio:1;border:1px dashed #303126;color:#6f7160;font-size:11px;line-height:1.4;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;border-radius:2px;
+  background:none;font-family:inherit;cursor:default}
+.cell.filled{border-style:solid;border-color:#36382a;background:#15160f;color:#d4d4b8;cursor:pointer}
+.cell.filled:hover{border-color:#6b6f55}
+.cell.sel{border-color:#a9ac87}
+.detail{margin-top:16px;min-height:64px;font-size:12px;line-height:1.9;color:#a6a78f;letter-spacing:1px}
+.detail b{color:#d4d4b8;font-weight:500;display:block;letter-spacing:2px;margin-bottom:4px}
+.detail .act{display:flex;gap:10px;margin-top:10px}
+.box .close{width:100%;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap">
+    <header>
+      <a href="./">THE BACKROOMS</a>
+      <span id="where">P1 / LEVEL 0</span>
+    </header>
+    <div class="meta"><span id="record">记录 / 001</span><span id="sanity">理智值 100</span></div>
+    <div class="bar" id="bar"><i></i></div>
+    <article id="view"></article>
+    <footer>
+      <span id="foot">进度自动保存于此浏览器 · 第 0 次选择</span>
+      <button id="reset">重新开始</button>
+    </footer>
+  </div>
+</main>
+<button class="bag-btn" id="bagBtn">背包 0/8</button>
+<div id="layers"></div>
+<script src="./story.js"></script>
+<script>
+const { ITEMS, STORY } = window;
+
+const SAVE = 'backrooms-story-v2';
+const SLOTS = 8;
+const ORDER = ['two','A','B','C','D','almond','shard','flashlight'];
+const NEED_HINT = {
+  quest: '需要先在电梯处开始收集',
+  all: '需要集齐 A、B、C、D 四把钥匙',
+  two: '需要写着「2」的钥匙',
+  flashlight: '需要手电筒（本作暂无获取途径）',
+};
+const layer = document.getElementById('layers');
+
+function fresh() {
+  return { page: 1, sanity: 100, items: {}, flags: {}, steps: 0, previous: 1, taken: {} };
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE);
+    if (!raw) return fresh();
+    const d = JSON.parse(raw);
+    return Object.assign(fresh(), d);
+  } catch (e) { return fresh(); }
+}
+function save() { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {} }
+
+let s = load();
+
+function owned(k) { return !!s.items[k]; }
+function addItem(k) {
+  if (!k || k === 'quest') { if (k === 'quest') s.flags.quest = true; return; }
+  s.items[k] = (s.items[k] || 0) + 1;
+}
+function takeItem(k) {
+  if (!s.items[k]) return;
+  s.items[k] -= 1;
+  if (s.items[k] <= 0) delete s.items[k];
+}
+function slotsUsed() { return Object.keys(s.items).length; }
+
+function canUse(op) {
+  if (!op.need) return true;
+  if (op.need === 'all') return ['A','B','C','D'].every(owned);
+  if (op.need === 'quest') return !!s.flags.quest;
+  if (op.need === 'flashlight') return owned('flashlight');
+  return owned(op.need);
+}
+function hintFor(op) {
+  if (!op.need) return '';
+  if (NEED_HINT[op.need]) return NEED_HINT[op.need];
+  const it = ITEMS[op.need];
+  return '需要' + (it ? it.name : op.need);
+}
+
+function go(target) {
+  const d = STORY[target];
+  s.previous = s.page;
+  s.page = target;
+  if (d) {
+    const g = d.grant;
+    let gave = false;
+    if (g && !s.taken[target]) { s.taken[target] = true; addItem(g); gave = true; }
+    if (typeof d.sanity === 'number' && d.sanity !== 0) {
+      if (d.sanity > 0 && s.taken[target] && !gave) { /* 已经领过该页奖励，不再加理智 */ }
+      else s.sanity = Math.max(0, Math.min(100, s.sanity + d.sanity));
+    }
+  }
+  s.steps += 1;
+  save();
+  window.scrollTo(0, 0);
+  render();
+}
+
+function choose(op) {
+  if (!canUse(op)) return;
+  if (op.give && owned(op.give)) return;
+  if (op.consume) takeItem(op.consume);
+  if (op.give) addItem(op.give);
+  if (op.to === s.page) { s.steps += 1; save(); render(); return; }
+  go(op.to);
+}
+
+function el(tag, cls, htmlText) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (htmlText != null) n.innerHTML = htmlText;
+  return n;
+}
+
+function render() {
+  const view = document.getElementById('view');
+  const d = STORY[s.page];
+  document.getElementById('where').textContent = 'P' + s.page + ' / LEVEL 0';
+  document.getElementById('record').textContent = '记录 / ' + String(s.steps + 1).padStart(3, '0');
+  document.getElementById('sanity').textContent = '理智值 ' + s.sanity;
+  const bar = document.getElementById('bar');
+  bar.classList.toggle('low', s.sanity <= 25);
+  bar.firstElementChild.style.width = Math.max(0, Math.min(100, s.sanity)) + '%';
+  document.getElementById('foot').textContent = '进度自动保存于此浏览器 · 第 ' + s.steps + ' 次选择';
+  document.getElementById('bagBtn').textContent = '背包 ' + slotsUsed() + '/' + SLOTS;
+  view.innerHTML = '';
+
+  if (d && d.ending) {
+    view.appendChild(el('h1', null, esc(d.ending)));
+    d.body.forEach(t => view.appendChild(el('p', null, esc(t))));
+    const btn = el('button', 'opt', '<span class="k">↺</span><span class="t">重新开始</span>');
+    btn.onclick = () => { s = fresh(); save(); render(); };
+    const ul = el('ul', 'opts');
+    const li = el('li'); li.appendChild(btn); ul.appendChild(li);
+    view.appendChild(ul);
+    return;
+  }
+
+  if (s.sanity <= 0) {
+    view.appendChild(el('h1', null, '你失去了理智'));
+    view.appendChild(el('p', null, '理智值已经降至 0。日光灯的嗡鸣吞没了你的思绪。'));
+    view.appendChild(el('p', null, '这次旅程结束了。'));
+    const ul = el('ul', 'opts'); const li = el('li');
+    const btn = el('button', 'opt', '<span class="k">↺</span><span class="t">重新开始</span>');
+    btn.onclick = () => { s = fresh(); save(); render(); };
+    li.appendChild(btn); ul.appendChild(li); view.appendChild(ul);
+    return;
+  }
+
+  if (!d) {
+    view.appendChild(el('h1', null, '未完待续'));
+    view.appendChild(el('p', null, esc('你抵达了 P' + s.page + '。这部分原稿尚未上传，故事暂时停在这里。')));
+    view.appendChild(el('p', null, '进度已保留，后续补充剧情后可以继续。'));
+    const ul = el('ul', 'opts'); const li = el('li');
+    const btn = el('button', 'opt', '<span class="k">←</span><span class="t">返回上一段（不重复扣除理智）</span>');
+    btn.onclick = () => { s.page = s.previous; save(); render(); };
+    li.appendChild(btn); ul.appendChild(li); view.appendChild(ul);
+    return;
+  }
+
+  view.appendChild(el('h1', null, esc(d.title)));
+  d.body.forEach(t => view.appendChild(el('p', null, esc(t))));
+
+  if (d.options && d.options.length) {
+    const ul = el('ul', 'opts');
+    d.options.forEach(op => {
+      const already = op.give && (op.give === 'quest' ? !!s.flags.quest : owned(op.give));
+      const ok = canUse(op) && !already;
+      const label = already ? ' · 已领取' : '';
+      const btn = el('button', 'opt');
+      btn.innerHTML = '<span class="k">' + op.key + '</span><span class="t">' + esc(op.text) + label + '</span>';
+      if (!ok) {
+        btn.disabled = true;
+        if (!already) btn.querySelector('.t').insertAdjacentHTML('beforeend', '<span class="hint">' + esc(hintFor(op)) + '</span>');
+      }
+      btn.onclick = () => choose(op);
+      const li = el('li'); li.appendChild(btn); ul.appendChild(li);
+    });
+    view.appendChild(ul);
+  }
+}
+
+function esc(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------- 背包 ---------- */
+function openBag(selected) {
+  layer.innerHTML = '';
+  const ov = el('div', 'overlay');
+  const box = el('div', 'box');
+  box.appendChild(el('h2', null, '背包 · ' + slotsUsed() + '/' + SLOTS));
+  const grid = el('div', 'grid');
+  const list = ORDER.filter(owned);
+  for (let i = 0; i < SLOTS; i++) {
+    const k = list[i];
+    const c = el('button', 'cell' + (k ? ' filled' : '') + (k === selected ? ' sel' : ''));
+    if (k) {
+      const n = s.items[k];
+      c.innerHTML = '<span>' + esc(ITEMS[k].name) + (n > 1 ? '<br>' + n + ' 份' : '') + '</span>';
+      c.onclick = () => openBag(k);
+    } else {
+      c.textContent = '空';
+    }
+    grid.appendChild(c);
+  }
+  box.appendChild(grid);
+  const detail = el('div', 'detail');
+  const it = selected && ITEMS[selected] ? ITEMS[selected] : null;
+  if (it) {
+    detail.innerHTML = '<b>' + esc(it.name) + '</b>' + esc(it.desc);
+    if (it.type === 'use') {
+      const act = el('div', 'act');
+      const use = el('button', 'ghost', '使用（+10 理智）');
+      use.onclick = () => {
+        if (!owned(selected)) return;
+        s.sanity = Math.min(100, s.sanity + (it.heal || 10));
+        takeItem(selected);
+        save(); render(); openBag(null);
+      };
+      act.appendChild(use); detail.appendChild(act);
+    } else {
+      const act = el('div', 'act');
+      act.appendChild(el('span', null, '它还派不上用场，先留着。'));
+      detail.appendChild(act);
+    }
+  } else {
+    detail.textContent = '点一个格子查看物品。钥匙会占格子，用掉就没了。';
+  }
+  box.appendChild(detail);
+  const close = el('button', 'ghost close', '关上背包');
+  close.onclick = () => { layer.innerHTML = ''; };
+  box.appendChild(close);
+  ov.appendChild(box);
+  ov.onclick = e => { if (e.target === ov) layer.innerHTML = ''; };
+  layer.appendChild(ov);
+}
+
+function confirmReset() {
+  layer.innerHTML = '';
+  const ov = el('div', 'overlay');
+  const box = el('div', 'box');
+  box.appendChild(el('h2', null, '重新开始'));
+  box.appendChild(el('p', null, '清除当前进度并从前厅重新开始？'));
+  const act = el('div', 'act');
+  const yes = el('button', 'ghost', '确认重新开始');
+  yes.onclick = () => { s = fresh(); save(); layer.innerHTML = ''; render(); };
+  const no = el('button', 'ghost', '取消');
+  no.onclick = () => { layer.innerHTML = ''; };
+  act.appendChild(yes); act.style.marginTop = '14px';
+  box.appendChild(act);
+  const close = el('button', 'ghost close', '取消');
+  close.onclick = () => { layer.innerHTML = ''; };
+  box.appendChild(close);
+  ov.appendChild(box);
+  ov.onclick = e => { if (e.target === ov) layer.innerHTML = ''; };
+  layer.appendChild(ov);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') layer.innerHTML = ''; });
+document.getElementById('bagBtn').onclick = () => openBag(null);
+document.getElementById('reset').onclick = confirmReset;
+render();
+</script>
+</body>
+</html>
