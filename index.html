@@ -60,6 +60,33 @@ footer button:hover{color:#d4d4b8}
 .detail b{color:#d4d4b8;font-weight:500;display:block;letter-spacing:2px;margin-bottom:4px}
 .detail .act{display:flex;gap:10px;margin-top:10px}
 .box .close{width:100%;margin-top:16px}
+
+/* ---------- 攻略 ---------- */
+.guide{position:fixed;inset:0;background:#080907;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:24px 18px 64px}
+.guide .gbar{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:2px;
+  color:#a6a78f;padding-bottom:16px;border-bottom:1px solid #303126}
+.guide h1{font-size:22px;font-weight:500;letter-spacing:2px;line-height:1.5;margin:22px 0 10px}
+.guide .g-note{font-size:12px;line-height:1.9;color:#8c8e78;margin:0}
+.guide h3{font-size:11px;letter-spacing:2px;color:#a6a78f;margin:30px 0 12px;padding-bottom:8px;
+  border-bottom:1px solid #303126}
+.guide .row{font-size:12px;line-height:1.85;color:#b9baa0;margin:0 0 6px}
+.guide .row b{color:#d4d4b8;font-weight:500}
+.guide .route{font-size:12px;line-height:1.9;color:#b9baa0;margin:0 0 12px;padding:10px 12px;
+  border:1px solid #22241a;background:#0d0e08}
+.guide .route .path{color:#a9ac87;word-break:break-all}
+.guide .pg{margin:0 0 12px;padding:10px 12px;border:1px solid #1e2016}
+.guide .pg-h{font-size:13px;line-height:1.7;color:#d4d4b8}
+.guide .pg-h .d{color:#8c8e78;font-size:11px;letter-spacing:1px;margin-left:6px}
+.guide .pg-h em{font-style:normal;font-size:10px;letter-spacing:2px;color:#0b0c07;background:#a9ac87;
+  padding:2px 5px;margin-left:6px;vertical-align:1px}
+.guide .o{font-size:12px;line-height:1.75;color:#a6a78f;margin-top:6px}
+.guide .o .k{color:#a9ac87;margin-right:6px}
+.guide .o .n{color:#8c8e78}
+.pw{width:100%;background:#0b0c07;border:1px solid #36382a;color:#d4d4b8;font:inherit;font-size:15px;
+  padding:10px 12px;border-radius:2px;letter-spacing:3px;margin-top:6px}
+.pw:focus{outline:none;border-color:#6b6f55}
+.err{color:#dc8e7c;font-size:12px;margin-top:10px;min-height:16px}
 </style>
 </head>
 <body>
@@ -74,6 +101,7 @@ footer button:hover{color:#d4d4b8}
     <article id="view"></article>
     <footer>
       <span id="foot">进度自动保存于此浏览器 · 第 0 次选择</span>
+      <button id="guideBtn">攻略</button>
       <button id="reset">重新开始</button>
     </footer>
   </div>
@@ -90,6 +118,7 @@ const ORDER = ['two','A','B','C','D','almond','shard','flashlight'];
 const NEED_HINT = {
   quest: '需要先在电梯处开始收集',
   all: '需要集齐 A、B、C、D 四把钥匙',
+  p7a: '需要先选过第 7 页的 A 选项',
   two: '需要写着「2」的钥匙',
   flashlight: '需要手电筒（本作暂无获取途径）',
 };
@@ -126,6 +155,7 @@ function canUse(op) {
   if (!op.need) return true;
   if (op.need === 'all') return ['A','B','C','D'].every(owned);
   if (op.need === 'quest') return !!s.flags.quest;
+  if (op.need === 'p7a') return !!s.flags.p7a;
   if (op.need === 'flashlight') return owned('flashlight');
   return owned(op.need);
 }
@@ -160,6 +190,7 @@ function choose(op) {
   if (op.give && owned(op.give)) return;
   if (op.consume) takeItem(op.consume);
   if (op.give) addItem(op.give);
+  if (op.flag) s.flags[op.flag] = true;
   if (op.to === s.page) { s.steps += 1; save(); render(); return; }
   go(op.to);
 }
@@ -256,7 +287,7 @@ function openBag(selected) {
     const c = el('button', 'cell' + (k ? ' filled' : '') + (k === selected ? ' sel' : ''));
     if (k) {
       const n = s.items[k];
-      c.innerHTML = '<span>' + esc(ITEMS[k].name) + (n > 1 ? '<br>' + n + ' 份' : '') + '</span>';
+      c.innerHTML = '<span>' + esc((ITEMS[k] || { name: k }).name) + (n > 1 ? '<br>' + n + ' 份' : '') + '</span>';
       c.onclick = () => openBag(k);
     } else {
       c.textContent = '空';
@@ -316,9 +347,149 @@ function confirmReset() {
   layer.appendChild(ov);
 }
 
+
+/* ---------- 攻略：密码 32，内容全部从剧情数据现算 ---------- */
+const GUIDE_PASS = '32';
+
+function openGuideGate() {
+  layer.innerHTML = '';
+  const ov = el('div', 'overlay');
+  const box = el('div', 'box');
+  box.appendChild(el('h2', null, '攻略'));
+  box.appendChild(el('p', null, '这份攻略不是手写的：页数、条件、最短路线全部从 story.js 的剧情数据实时算出来，改剧情它就跟着变。'));
+  const input = document.createElement('input');
+  input.className = 'pw';
+  input.type = 'password';
+  input.placeholder = '输入密码';
+  input.inputMode = 'numeric';
+  box.appendChild(input);
+  const err = el('div', 'err');
+  box.appendChild(err);
+  const act = el('div', 'act');
+  act.style.marginTop = '14px';
+  function submit() {
+    if (input.value.trim() === GUIDE_PASS) {
+      layer.innerHTML = '';
+      renderGuide();
+    } else {
+      err.textContent = '密码错误，请重试。';
+      input.value = '';
+      input.focus();
+    }
+  }
+  const ok = el('button', 'ghost', '确认');
+  ok.onclick = submit;
+  const no = el('button', 'ghost', '取消');
+  no.onclick = () => { layer.innerHTML = ''; };
+  act.appendChild(ok);
+  act.appendChild(no);
+  box.appendChild(act);
+  input.onkeydown = e => { if (e.key === 'Enter') submit(); };
+  ov.appendChild(box);
+  ov.onclick = e => { if (e.target === ov) layer.innerHTML = ''; };
+  layer.appendChild(ov);
+  setTimeout(() => input.focus(), 50);
+}
+
+function gRow(parent, html) {
+  const n = el('div', 'row');
+  n.innerHTML = html;
+  parent.appendChild(n);
+}
+
+function sanityTag(v) {
+  if (!v) return '';
+  return '<span class="d">' + (v > 0 ? '+' : '−') + Math.abs(v) + ' 理智</span>';
+}
+
+function giveName(k) {
+  return k === 'quest' ? '收集任务标记' : window.ANALYZE.itemName(k);
+}
+
+function renderGuide() {
+  const A = window.ANALYZE, S = window.STORY;
+  if (!A) return;
+  const pages = A.pages(), endings = A.endings(), missing = A.missing(), conds = A.conditions();
+  const search = A.search();
+  const routed = {};
+  search.routes.forEach(r => { routed[r.page] = true; });
+
+  layer.innerHTML = '';
+  const box = el('div', 'guide');
+  const wrap = el('div', 'wrap');
+
+  const bar = el('div', 'gbar');
+  bar.appendChild(el('span', null, '攻略 · 自动生成'));
+  const close = el('button', 'ghost', '关闭');
+  close.onclick = () => { layer.innerHTML = ''; };
+  bar.appendChild(close);
+  wrap.appendChild(bar);
+
+  wrap.appendChild(el('h1', null, 'Level 0 · 攻略'));
+  wrap.appendChild(el('p', 'g-note', '下面每个数字都是现算的：改 story.js 的页、选项、道具，这里自动更新，不用再手写攻略。'));
+
+  wrap.appendChild(el('h3', null, '概览'));
+  gRow(wrap, '<b>规模</b> ' + pages.length + ' 页 · ' + endings.length + ' 个结局 · ' + missing.length + ' 个待续页');
+  gRow(wrap, '<b>可达</b> 从 P1 出发能走到 ' + search.reached.length + ' / ' + pages.length + ' 页');
+  gRow(wrap, '<b>待续</b> ' + (missing.length ? missing.map(p => 'P' + p).join('、') + '（走到会提示「未完待续」）' : '没有'));
+
+  wrap.appendChild(el('h3', null, '关键条件 · 自动推导'));
+  conds.forEach(c => {
+    const src = c.sources.length
+      ? c.sources.map(s => 'P' + s.page + '（' + s.via + '）').join('，')
+      : '剧情里还没有获取途径';
+    gRow(wrap, '<b>' + esc(c.label) + '</b> ← ' + esc(src));
+  });
+
+  wrap.appendChild(el('h3', null, '自动算路'));
+  search.routes.forEach(r => {
+    const d = el('div', 'route');
+    d.innerHTML = '<div><b>' + esc(r.label) + ' · P' + r.page + '</b>　' + (r.path.length - 1) + ' 步 · 结束时理智 ' + r.sanity + '</div>'
+      + '<div class="path">' + esc(r.path.map((p, i) => i === 0 ? 'P' + p : '—' + r.keys[i - 1] + '→ P' + p).join(' ')) + '</div>';
+    wrap.appendChild(d);
+  });
+  missing.filter(p => !routed[p]).forEach(p => {
+    gRow(wrap, '<b>P' + p + ' 暂时无路可走</b> ← ' + esc(A.needLabel('flashlight')));
+  });
+
+  wrap.appendChild(el('h3', null, '每页一览'));
+  pages.forEach(p => {
+    const d = S[p];
+    const pg = el('div', 'pg');
+    const head = el('div', 'pg-h');
+    head.innerHTML = '<b>P' + p + '</b> ' + esc(d.title) + sanityTag(d.sanity) + (d.ending ? ' <em>结局</em>' : '');
+    pg.appendChild(head);
+    if (d.grant) {
+      const g = el('div', 'o');
+      g.innerHTML = '<span class="n">到达自动获得：' + esc(giveName(d.grant)) + '</span>';
+      pg.appendChild(g);
+    }
+    (d.options || []).forEach(op => {
+      const o = el('div', 'o');
+      let extra = '';
+      if (op.need) extra += ' <span class="n">[需要' + esc(A.needLabel(op.need)) + ']</span>';
+      if (op.give) extra += ' <span class="n">[获得' + esc(giveName(op.give)) + ']</span>';
+      if (op.consume) extra += ' <span class="n">[消耗' + esc(giveName(op.consume)) + ']</span>';
+      if (op.flag) extra += ' <span class="n">[打标记]</span>';
+      o.innerHTML = '<span class="k">' + esc(op.key) + '</span>' + esc(op.text) + ' → ' + (op.to === p ? '原地领取' : 'P' + op.to) + extra;
+      pg.appendChild(o);
+    });
+    wrap.appendChild(pg);
+  });
+
+  const back = el('button', 'ghost', '回到游戏');
+  back.style.marginTop = '8px';
+  back.onclick = () => { layer.innerHTML = ''; };
+  wrap.appendChild(back);
+
+  box.appendChild(wrap);
+  layer.appendChild(box);
+}
+
 document.addEventListener('keydown', e => { if (e.key === 'Escape') layer.innerHTML = ''; });
 document.getElementById('bagBtn').onclick = () => openBag(null);
 document.getElementById('reset').onclick = confirmReset;
+document.getElementById('guideBtn').onclick = openGuideGate;
 render();
 </script>
 </body>
