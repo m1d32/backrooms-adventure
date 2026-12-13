@@ -40,7 +40,7 @@ body{background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Ping
     <p class="lead">你曾经来过这里。</p>
     <a class="play" href="level-0.html">开始游戏</a>
     <p class="caption">一旦进入，便不再有来路。</p>
-    <button class="guide" id="guideBtn" type="button">攻略</button>
+    <button class="guide" id="guideBtn" type="button">档案</button>
   </div>
   <div class="foot"><span>LIMINAL EXPERIENCE</span><span>REALITY IS NO LONGER AVAILABLE</span></div>
 </div>
@@ -52,23 +52,10 @@ body{background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Ping
   </div>
 </div>
 <script>
-var KEY="32";
-var GUIDE_TEXT=[
-"关键条件：P7 选 A 之后，P1 的 D 选项才会解锁。",
-"四把钥匙：A 在 P3 的 D，B 在 P5 的 E，C 在 P6 的 B，D 在 P8 的 B。",
-"集齐四把钥匙后回 P9 选 C，电梯启动。",
-"手电筒：原稿尚未给出获取途径，P5 的 F 暂时进不去。",
-"理智降到 0，旅程结束。"
-].join(String.fromCharCode(10));
-var mask=document.getElementById("mask"),body=document.getElementById("guideBody");
+/* 攻略入口统一成游戏里的「档案」：直接跳过去并自动打开 */
 document.getElementById("guideBtn").onclick=function(){
-  var p=prompt("输入密码");
-  if(p===null)return;
-  if(p.trim()!==KEY){alert("密码错误，请重试。");return}
-  body.textContent=GUIDE_TEXT;body.style.whiteSpace="pre-wrap";mask.style.display="flex";
+  location.href="./level-0.html?archive=1";
 };
-document.getElementById("closeBtn").onclick=function(){mask.style.display="none"};
-mask.onclick=function(e){if(e.target===mask)mask.style.display="none"};
 </script>
 </body>
 </html>
