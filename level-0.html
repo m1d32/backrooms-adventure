@@ -2,775 +2,570 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THE BACKROOMS · LEVEL 0</title>
-<style>
-*{box-sizing:border-box}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THE BACKROOMS — LEVEL 0</title>
+<meta name="description" content="后室文字冒险：一个关于走廊、日光灯和不再有来路的地方。">
+<style>*{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:#080907;color:#d4d4b8;font-family:Inter,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
-  -webkit-font-smoothing:antialiased}
-main{min-height:100vh;padding:32px 22px 48px}
-.wrap{max-width:720px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;
-  color:#a6a78f;padding-bottom:24px;border-bottom:1px solid #303126}
-header a{color:inherit;text-decoration:none}
-header a:hover{color:#d4d4b8}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;
-  color:#a6a78f;padding:16px 0 8px}
-.bar{height:2px;background:#27291e;margin-bottom:26px;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:#a9ac87;transition:width .3s}
+body{background:#080907;color:#d4d4b8;font-family:Inter,system-ui,-apple-system,"Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+#app{max-width:720px;margin:0 auto;padding:32px 22px 48px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:2px;color:#a6a78f;padding-bottom:20px;border-bottom:1px solid #303126}
+header a{color:#a6a78f;text-decoration:none}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0 20px;font-size:11px;color:#a6a78f}
+.san{flex:1 1 160px;display:flex;align-items:center;gap:8px;min-width:150px}
+.bar{flex:1;height:2px;background:#27291e;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#a9ac87;transition:width .3s}
 .bar.low i{background:#dc8e7c}
-article{animation:fade .4s ease both}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-h1{font-size:26px;font-weight:500;letter-spacing:2px;line-height:1.5;margin:12px 0 24px}
-p{font-size:15px;line-height:2.05;margin:0 0 18px;white-space:pre-wrap}
-ul.opts{list-style:none;display:flex;flex-direction:column;gap:16px;padding:0;margin:28px 0 0}
-button.opt{width:100%;text-align:left;background:#15160f;border:1px solid #36382a;color:#d4d4b8;
-  padding:17px 18px;display:flex;gap:16px;font:inherit;line-height:1.7;border-radius:2px;cursor:pointer;
-  transition:border-color .2s,background .2s}
-button.opt:hover:not(:disabled){border-color:#6b6f55;background:#1a1c12}
-button.opt:disabled{opacity:.45;cursor:default}
-button.opt .k{font-size:11px;color:#a6a78f;min-width:16px;letter-spacing:2px;padding-top:3px}
-button.opt .t{flex:1}
-button.opt .hint{display:block;font-size:11px;color:#8c8e78;letter-spacing:1px;margin-top:4px}
-.ghost{background:none;border:1px solid #36382a;color:#a6a78f;font:inherit;font-size:12px;letter-spacing:2px;
-  padding:12px 16px;border-radius:2px;cursor:pointer}
-.ghost:hover{color:#d4d4b8;border-color:#6b6f55}
-footer{margin-top:56px;padding-top:20px;border-top:1px solid #303126;display:flex;flex-wrap:wrap;gap:14px;
-  justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px;color:#8c8e78}
-footer button{background:none;border:0;color:#a6a78f;font:inherit;font-size:11px;letter-spacing:1px;
-  cursor:pointer;text-decoration:underline;padding:0}
-footer button:hover{color:#d4d4b8}
-/* 背包 */
-.bag-btn{position:fixed;right:18px;bottom:18px;z-index:5;background:#15160f;border:1px solid #36382a;
-  color:#a6a78f;font:inherit;font-size:11px;letter-spacing:2px;padding:11px 14px;border-radius:2px;cursor:pointer}
-.bag-btn:hover{color:#d4d4b8;border-color:#6b6f55}
-.overlay{position:fixed;inset:0;background:rgba(5,6,4,.9);display:flex;align-items:center;justify-content:center;
-  padding:22px;z-index:10}
-.box{width:min(380px,100%);background:#101109;border:1px solid #303126;padding:22px}
-.box h2{font-size:13px;font-weight:500;letter-spacing:2px;color:#a6a78f;margin:0 0 16px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cell{aspect-ratio:1;border:1px dashed #303126;color:#6f7160;font-size:11px;line-height:1.4;
-  display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;border-radius:2px;
-  background:none;font-family:inherit;cursor:default}
-.cell.filled{border-style:solid;border-color:#36382a;background:#15160f;color:#d4d4b8;cursor:pointer}
-.cell.filled:hover{border-color:#6b6f55}
-.cell.sel{border-color:#a9ac87}
-.detail{margin-top:16px;min-height:64px;font-size:12px;line-height:1.9;color:#a6a78f;letter-spacing:1px}
-.detail b{color:#d4d4b8;font-weight:500;display:block;letter-spacing:2px;margin-bottom:4px}
-.detail .act{display:flex;gap:10px;margin-top:10px}
-.box .close{width:100%;margin-top:16px}
-
-/* ---------- 攻略 ---------- */
-.guide{position:fixed;inset:0;background:#080907;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:24px 18px 64px}
-.guide .gbar{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:2px;
-  color:#a6a78f;padding-bottom:16px;border-bottom:1px solid #303126}
-.guide h1{font-size:22px;font-weight:500;letter-spacing:2px;line-height:1.5;margin:22px 0 10px}
-.guide .g-note{font-size:12px;line-height:1.9;color:#8c8e78;margin:0}
-.guide h3{font-size:11px;letter-spacing:2px;color:#a6a78f;margin:30px 0 12px;padding-bottom:8px;
-  border-bottom:1px solid #303126}
-.guide .row{font-size:12px;line-height:1.85;color:#b9baa0;margin:0 0 6px}
-.guide .row b{color:#d4d4b8;font-weight:500}
-.guide .route{font-size:12px;line-height:1.9;color:#b9baa0;margin:0 0 12px;padding:10px 12px;
-  border:1px solid #22241a;background:#0d0e08}
-.guide .route .path{color:#a9ac87;word-break:break-all}
-.guide .pg{margin:0 0 12px;padding:10px 12px;border:1px solid #1e2016}
-.guide .pg-h{font-size:13px;line-height:1.7;color:#d4d4b8}
-.guide .pg-h .d{color:#8c8e78;font-size:11px;letter-spacing:1px;margin-left:6px}
-.guide .pg-h em{font-style:normal;font-size:10px;letter-spacing:2px;color:#0b0c07;background:#a9ac87;
-  padding:2px 5px;margin-left:6px;vertical-align:1px}
-.guide .o{font-size:12px;line-height:1.75;color:#a6a78f;margin-top:6px}
-.guide .o .k{color:#a9ac87;margin-right:6px}
-.guide .o .n{color:#8c8e78}
-.pw{width:100%;background:#0b0c07;border:1px solid #36382a;color:#d4d4b8;font:inherit;font-size:15px;
-  padding:10px 12px;border-radius:2px;letter-spacing:3px;margin-top:6px}
-.pw:focus{outline:none;border-color:#6b6f55}
-.err{color:#dc8e7c;font-size:12px;margin-top:10px;min-height:16px}
+.chip{border:1px solid #303126;border-radius:2px;padding:5px 9px;background:#0d0e09;color:#a6a78f;font:inherit;letter-spacing:1px;cursor:pointer}
+.chip:active{background:#15160f}
+.chip.gold{color:#d4d4b8;border-color:#4a4c38}
+main{flex:1;padding-top:18px}
+h1{font-size:26px;font-weight:500;letter-spacing:2px;line-height:1.5;margin:12px 0 20px;color:#d4d4b8}
+#text{font-size:15px;line-height:2.05;white-space:pre-wrap;margin:0 0 18px}
+#choices{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.opt{display:flex;gap:16px;align-items:flex-start;width:100%;text-align:left;background:#15160f;border:1px solid #36382a;color:#d4d4b8;padding:17px 18px;font:inherit;font-size:15px;line-height:1.7;border-radius:2px;cursor:pointer;letter-spacing:.5px}
+.opt:active{background:#1d1e14}
+.opt .k{font-size:11px;color:#a6a78f;min-width:16px;padding-top:4px;letter-spacing:1px}
+.opt.off{opacity:.45;cursor:not-allowed}
+.opt .hint{display:block;font-size:11px;color:#8b8c77;margin-top:4px;letter-spacing:1px}
+.opt .tag{display:inline-block;font-size:10px;color:#dc8e7c;border:1px solid #5a3a33;padding:1px 5px;margin-left:8px;border-radius:2px;vertical-align:1px}
+.todo{font-size:13px;line-height:2;color:#a6a78f;border-left:2px solid #303126;padding-left:14px;margin:10px 0 18px}
+.ending h1{margin-top:24px}
+.msg{font-size:12px;color:#a6a78f;letter-spacing:1px;min-height:18px;margin-top:14px}
+.ending-kind{font-size:11px;letter-spacing:3px;color:#dc8e7c;margin-bottom:8px}
+footer{display:flex;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid #303126;padding-top:18px;margin-top:30px;font-size:10px;letter-spacing:1px;color:#6f7160;flex-wrap:wrap}
+footer button{background:none;border:0;color:#a6a78f;font:inherit;letter-spacing:1px;padding:2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* 弹层 */
+#overlay{position:fixed;inset:0;background:rgba(5,5,4,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#overlay.on{display:flex}
+.panel{background:#0d0e09;border:1px solid #36382a;max-width:560px;width:100%;max-height:82vh;overflow:auto;padding:22px 20px;border-radius:2px}
+.panel h2{font-size:15px;font-weight:500;letter-spacing:2px;color:#d4d4b8;margin:0 0 16px}
+.panel .row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #22231a;padding:12px 0;font-size:13px;line-height:1.7}
+.panel .row:last-child{border-bottom:0}
+.panel .row .info{flex:1}
+.panel .row .nm{color:#d4d4b8;letter-spacing:1px}
+.panel .row .ds{font-size:11px;color:#8b8c77;margin-top:2px}
+.panel .row .ct{font-size:11px;color:#a6a78f;letter-spacing:1px;margin-right:6px;white-space:nowrap}
+.panel button{background:#15160f;border:1px solid #36382a;color:#d4d4b8;font:inherit;font-size:11px;letter-spacing:1px;padding:7px 11px;border-radius:2px;cursor:pointer}
+.panel button:active{background:#1d1e14}
+.panel button.off{opacity:.4}
+.panel .close{width:100%;margin-top:16px;padding:12px}
+.panel .note{font-size:11px;color:#8b8c77;line-height:1.9;margin-bottom:12px}
+.panel .sec{font-size:11px;letter-spacing:2px;color:#a6a78f;margin:18px 0 6px}
+.panel .li{font-size:12px;line-height:1.9;color:#b9baa0}
+#pw{width:100%;background:#080907;border:1px solid #36382a;color:#d4d4b8;padding:12px;font:inherit;letter-spacing:2px;border-radius:2px;margin-bottom:12px}
+.err{color:#dc8e7c;font-size:11px;letter-spacing:1px;margin-bottom:8px;min-height:14px}
+@media (max-width:520px){#app{padding:24px 16px 40px}h1{font-size:22px}}
 </style>
 </head>
 <body>
-<main>
-  <div class="wrap">
-    <header>
-      <a href="./">THE BACKROOMS</a>
-      <span id="where">P1 / LEVEL 0</span>
-    </header>
-    <div class="meta"><span id="record">记录 / 001</span><span id="sanity">理智值 100</span></div>
-    <div class="bar" id="bar"><i></i></div>
-    <article id="view"></article>
-    <footer>
-      <span id="foot">进度自动保存于此浏览器 · 第 0 次选择</span>
-      <button id="guideBtn">攻略</button>
-      <button id="reset">重新开始</button>
-    </footer>
+<div id="app">
+  <header>
+    <a href="./index.html">THE BACKROOMS</a>
+    <span id="pageTag">P1 / LEVEL 0</span>
+  </header>
+  <div class="hud">
+    <div class="san">
+      <span>理智</span>
+      <div class="bar" id="sbarWrap"><i id="sbar"></i></div>
+      <span id="snum">100/100</span>
+    </div>
+    <button class="chip gold" id="bagBtn">背包 0/8</button>
+    <span class="chip" id="saveTag">未存档</span>
+    <span class="chip" id="workTag" style="display:none"></span>
   </div>
-</main>
-<button class="bag-btn" id="bagBtn">背包 0/8</button>
-<div id="layers"></div>
-<script>
-// 剧情数据：想让哪一页变样，直接改下面的文字和跳转。
-// 每页字段：title 标题 / sanity 理智变化 / body 正文段落数组 /
-//   options 选项（key 字母, text 文字, to 去第几页, need 需要道具, consume 消耗道具, give 赠予道具）
-//   grant 到达本页赠予道具 / ending 结局名（有它就没有选项）
-window.ITEMS = {
-  "two": {
-    "name": "写着「2」的钥匙",
-    "type": "key",
-    "desc": "打开某些回忆的钥匙。原本属于第 7 页那面墙。"
-  },
-  "A": {
-    "name": "钥匙 A",
-    "type": "key",
-    "desc": "电梯钥匙的零件之一。"
-  },
-  "B": {
-    "name": "钥匙 B",
-    "type": "key",
-    "desc": "电梯钥匙的零件之一。也许能打开别的门。"
-  },
-  "C": {
-    "name": "钥匙 C",
-    "type": "key",
-    "desc": "电梯钥匙的零件之一。"
-  },
-  "D": {
-    "name": "钥匙 D",
-    "type": "key",
-    "desc": "电梯钥匙的零件之一。"
-  },
-  "almond": {
-    "name": "杏仁水",
-    "type": "use",
-    "desc": "喝下回复 10 点理智。",
-    "heal": 10
-  },
-  "shard": {
-    "name": "残片",
-    "type": "key",
-    "desc": "不知道有什么用，但你觉得该留着。"
-  }
-};
-window.STORY = {
-  1: {"title":"Level 0 · 原点","sanity":0,"body":["前厅（地球）","这天你在厕所里阴暗地吃橘子，结果不小心吃掉了橘子皮，你被气晕了，然后脚底打滑摔晕了。","你起来后直接没绷住，因为这里就是后室 level 0。周围是一个巨大的迷宫，墙体和地面是单调的黄色，地上是潮湿的地毯，也是非常的丑陋。天花板也是个橘皮，上面有很多的白炽灯，发出的噪声能把人变成疯子。","反正周围也是十分的压抑。你周围有两条路可走，你必须要做出选择，不然你将会被饿死！！！"],"options":[{"key":"A","text":"往前走","to":2},{"key":"B","text":"往右走","to":3},{"key":"C","text":"喝地毯水","to":4},{"key":"D","text":"累了，睡觉","to":12,"need":"p7a"}]},
-  2: {"title":"被安排的道路","sanity":-5,"body":["你果然是神人，你感觉这条路很顺，可以直通到底，于是你原路返回（孩子你开挂了，牛！神！）笑的，有种被安排的感觉。","你也是猛人，回头发现后面已经变成死路，便大骂三十六计。你也是开始觉得往前走也有点异样，你往左走，却发现里面是一片黑暗。选择一条道路。"],"options":[{"key":"A","text":"往左走","to":5},{"key":"B","text":"往前走","to":6}]},
-  3: {"title":"闪烁的灯光","sanity":-5,"body":["你走到这里就感觉有点异常了，这里的白炽灯一直在一个劲儿地闪烁，你感觉自己走错路了！！！"],"options":[{"key":"A","text":"往回走","to":6},{"key":"B","text":"往前走","to":7},{"key":"C","text":"往旁边走","to":5},{"key":"D","text":"收集钥匙 A（之后选择方向）","to":3,"need":"quest","give":"A"}]},
-  4: {"title":"地毯水","sanity":-20,"body":["你喝了一口地毯水，感觉很糟糕。","（最该死的事情！）"],"options":[{"key":"A","text":"回到原点","to":1}]},
-  5: {"title":"黑暗中的笑脸","sanity":-10,"body":["你进入了这里，白炽灯已经停止照明，你不免也有一点害怕。此时你望见一个诡异的白色笑脸在远处望着你，并似乎想要靠近你。","此时灯亮了，什么也没发生。"],"options":[{"key":"A","text":"继续深入","to":8},{"key":"B","text":"往回走","to":9},{"key":"C","text":"往左走","to":10},{"key":"D","text":"往右走","to":11},{"key":"E","text":"收集钥匙 B（之后选择方向）","to":5,"need":"quest","give":"B"},{"key":"F","text":"使用手电筒，前往最黑暗的地方","to":43,"need":"flashlight"}]},
-  6: {"title":"死路","sanity":-5,"body":["这是一条死路。"],"options":[{"key":"A","text":"返回","to":9},{"key":"B","text":"收集钥匙 C，进入右边出现的通道","to":8,"need":"quest","give":"C"}]},
-  7: {"title":"写着「2」的钥匙","sanity":-20,"body":["你回到了原点，你感觉自己状态很不好，去墙上诡异攀爬，找到了一把写着「2」的钥匙。","剧情道具只能领取一次。"],"grant":"two","options":[{"key":"A","text":"回到原点","to":1,"flag":"p7a"}]},
-  8: {"title":"墙角","sanity":-15,"body":["你在墙角发现了一个电线杆子，你意识到危险后离开了。"],"options":[{"key":"A","text":"离开","to":3},{"key":"B","text":"收集钥匙 D，然后离开","to":3,"need":"quest","give":"D"},{"key":"C","text":"收集钥匙 D，进入密道","to":9,"need":"quest","give":"D"}]},
-  9: {"title":"电梯","sanity":-5,"body":["你发现了一处电梯门，你需要收集到 level 0 中 A、B、C、D 四把钥匙才能开启。"],"options":[{"key":"A","text":"开始收集","to":1,"give":"quest"},{"key":"B","text":"离开","to":3},{"key":"C","text":"开启！！！","to":13,"need":"all"}]},
-  10: {"title":"它也发现了你","sanity":-20,"body":["你发现了个电线杆子，同时它也发现了你，一边苟叫一边冲向你。接绕后，发现了后面的门直接开启！！！！！！！！！"],"options":[{"key":"A","text":"进入吧","to":14}]},
-  11: {"title":"脚底一滑","sanity":-15,"body":["你走在潮湿的地毯上，脚底一滑，飞流直下三千尺，这让你想到了前厅的经历。"],"options":[{"key":"A","text":"摔下去，落进一条走廊里","to":248}]},
-  12: {"title":"这不是原点","sanity":-15,"body":["睡眠后，你感觉自己有点忧虑，想睡觉。","（这不是原点）"],"options":[{"key":"A","text":"继续睡觉","to":247},{"key":"B","text":"走开","to":11}]},
-  13: {"title":"电梯启动","sanity":-5,"body":["你成功打开了电梯门，里面发现了一瓶杏仁水。你刚把杏仁水带在身上，电梯就已经启动了。","电梯只有两层。","本页理智变化：−5（杏仁水放进背包，使用可回复 10 点理智）。"],"grant":"almond","options":[{"key":"A","text":"到达 Level 1","to":15}]},
-  14: {"title":"马尼拉房间","sanity":5,"body":["你来到了一处房间，桌上有一瓶杏仁水和一本 MEG 手册，上面写着很多神秘的东西。","层级：Level 0 · 教学关卡；Level 1 · 宜居地带；Level 2 · 管道噩梦（现为办公层）；Level 3 · 发电站。","Level 0 存在孤立效应，无法看到除自己以外的其他人。马尼拉房间不存在孤立效应。手册还提到了笑魇、细菌等实体。一般可以使用杏仁水来驱赶实体。","实体：窃皮者可以伪装成人类。猎犬、肢团、窗户、无面灵、死亡飞蛾的说明已经看不清了。","你直接出去了。","本页理智变化：+5（杏仁水放进背包，使用可回复 10 点理智）。"],"grant":"almond","options":[{"key":"A","text":"我出去了。","to":245}]},
-  245: {"title":"游荡","sanity":-10,"body":["深陷 level 0，游荡着，你快死了。"],"options":[{"key":"A","text":"向前走","to":246},{"key":"B","text":"向左走","to":247}]},
-  246: {"title":"一扇门","sanity":-5,"body":["你看见了一扇门，需要钥匙才能进。"],"options":[{"key":"A","text":"返回","to":248},{"key":"B","text":"前进","to":247},{"key":"C","text":"使用钥匙 B，进入","to":250,"need":"B","consume":"B"}]},
-  247: {"title":"红与蓝","sanity":-5,"body":["前方有两个区域，一半红一半蓝。"],"options":[{"key":"A","text":"去红","to":251},{"key":"B","text":"去蓝","to":321},{"key":"C","text":"直接跑","to":249}]},
-  248: {"title":"艰难的行走","sanity":-5,"body":["你艰难的行走着。"],"options":[{"key":"A","text":"继续走","to":6},{"key":"B","text":"回去","to":10},{"key":"C","text":"向右走","to":245}]},
-  249: {"title":"走到这里","sanity":-5,"body":["你走到这里了。"],"options":[{"key":"A","text":"好的","to":246},{"key":"B","text":"后退","to":6},{"key":"C","text":"跳一下","to":5}]},
-  250: {"title":"门后","sanity":-5,"body":["你来到了门后，后面有一堵墙很特殊。"],"options":[{"key":"A","text":"切入","to":15},{"key":"B","text":"返回","to":11}]},
-  251: {"title":"红室","sanity":-35,"body":["这里似乎是 level 0 的子层级，但是是红色的。你要死了。"],"options":[{"key":"A","text":"向前走","to":252},{"key":"B","text":"向左走","to":253}]},
-  252: {"title":"惨死","sanity":0,"body":["你被实体杀死了，你死得很惨。"],"ending":"结局十八 · 惨死"},
-  253: {"title":"一个小时","sanity":-25,"body":["你只能活一个小时，你悲伤不已。"],"options":[{"key":"A","text":"跑","to":254}]},
-  254: {"title":"逼杀","sanity":-20,"body":["你被实体逼杀了。"],"options":[{"key":"A","text":"跑","to":255},{"key":"B","text":"不再抵抗","to":252}]},
-  255: {"title":"你与死亡","sanity":0,"body":["「小哈，你死了。」"],"ending":"结局十九 · 你与死亡"},
-  321: {"title":"Level 0.1 · 天顶站","sanity":0,"body":["这里是 level 0.1——天顶站。根据你的观察，这个层级本身应为一个巨大的壳状建筑，且建筑的中心为一片空间。","你发现这里完全没有深入探索的理由，你应该返回。"],"options":[{"key":"A","text":"原路返回","to":247},{"key":"B","text":"前进","to":322}]},
-  322: {"title":"残片","sanity":-5,"grant":"shard","body":["你在这里捡到了 1 块残片（不知有什么用）。"],"options":[{"key":"A","text":"原地切出","to":14},{"key":"B","text":"再走走","to":323}]},
-  323: {"title":"绝对零度","sanity":0,"body":["你被冻死了。"],"ending":"结局二十六 · 绝对零度"},
-};
+  <main id="main"></main>
+  <div id="msg" class="msg"></div>
+  <div id="choices"></div>
+  <footer>
+    <span id="foot"></span>
+    <span>
+      <button id="restartBtn">重新开始</button>
+      <button id="guideBtn">攻略</button>
+    </span>
+  </footer>
+</div>
+<div id="overlay"><div class="panel"><h2 id="ovTitle"></h2><div id="ovBody"></div><button class="close" id="ovClose">关闭</button></div></div>
+<script>window.STORY = {"version":"2.0.0","config":{"start":"P1","sanity":{"start":100,"min":0,"max":100,"deathEnding":"E_LOST"},"inventory":{"size":8,"note":"背包满后必须丢弃才能捡新物品"},"smile":{"item":"smile","capacity":10,"note":"驱笑剂容量 10，每使用一次 -1"},"save":{"key":"backrooms-save-v2","savepoints":["P15"],"onDeath":"load-save"},"glossary":{"结峻":"好结局"},"todo":["Level 48 尚未制作，遇到相关指引时按未完成内容处理"]},"items":{"almond":{"name":"杏仁水","kind":"consumable","desc":"后室最可靠的补给。喝下 +10 理智，并可解除能量棒负面效果。","use":{"sanity":10,"cure":["energybar"]}},"flashlight":{"name":"手电筒","kind":"tool","desc":"持有即可在黑暗中照明，不会消耗。"},"smile":{"name":"驱笑剂","kind":"tool","cap":10,"uses":true,"desc":"容量 10，每使用一次容量 -1。可驱赶笑魇。"},"energybar":{"name":"能量棒","kind":"consumable","desc":"回满理智，但之后每经过一页 -5 理智；喝杏仁水可解除。","use":{"sanity":"full","debuff":"energybar"}},"mothjelly":{"name":"下蛾果冻","kind":"consumable","desc":"+10 理智，接下来 3 页不会损失理智。","use":{"sanity":10,"immunityPages":3}},"firesalt":{"name":"火盐","kind":"tool","desc":"可以生火。"},"lightning":{"name":"瓶装闪电","kind":"tool","desc":"能杀死实体。"},"medicine":{"name":"药","kind":"consumable","desc":"清空所有负面效果。","use":{"cure":"all"}},"royalration":{"name":"皇家口粮","kind":"consumable","cap":10,"desc":"共 10 块，吃一块 +50 理智。","use":{"sanity":50}},"key11":{"name":"Level 11 层级密钥","kind":"quest","desc":"可通过枢纽前往 Level 11。"},"pesticide":{"name":"杀虫剂","kind":"tool","cap":10,"uses":true,"desc":"攻击死亡飞蛾，容量 10，每次使用 -1。"},"badge":{"name":"MEG 工作牌","kind":"quest","desc":"失去后无法在 MEG 工作。"},"key2":{"name":"写着「2」的钥匙","kind":"key","desc":"不知道能开什么门。"},"keyA":{"name":"钥匙 A","kind":"key"},"keyB":{"name":"钥匙 B","kind":"key"},"keyC":{"name":"钥匙 C","kind":"key"},"keyD":{"name":"钥匙 D","kind":"key"},"shard":{"name":"残片","kind":"misc","desc":"不知道有什么用。"},"junk":{"name":"杂物","kind":"misc","desc":"死老鼠、头发和别的什么。"}},"endings":{"P252":{"no":"结局十八","title":"惨死","kind":"death"},"P255":{"no":"结局十九","title":"你与死亡","kind":"death"},"P323":{"no":"结局二十六","title":"绝对零度","kind":"death"},"E2":{"no":"结局2","title":"工作狂","kind":"bad","text":"你在 M.E.G. 干了一辈子。最后一次下班，你倒在仓库门口，没人记得你的编号。"},"E3":{"no":"结局三","title":"不眠之夜","kind":"bad","text":"你不肯睡。灯一盏一盏灭掉，最后只剩你的眼睛还睁着。"},"E_LOST":{"no":"结局 · 失去理智","title":"理智归零","kind":"death","text":"理智值降至 0，日光灯的嗡鸣吞没了你。"}},"pages":{"P1":{"title":"前厅 · Level 0","delta":0,"text":"潮湿地毯的味道。白炽灯嗡嗡作响，黄色的墙面朝四面八方延伸，看不到尽头。","choices":[{"k":"A","label":"往前走","to":"P2"},{"k":"B","label":"往右走","to":"P3"},{"k":"C","label":"喝地毯水","to":"P4"},{"k":"D","label":"累了，睡觉","to":"P12","need":{"flag":"p7a"},"hint":"需要先选过第 7 页的 A 选项"}]},"P2":{"title":"被安排的道路","delta":-5,"text":"路意外地顺。你回头，来路已经变成死路；前方是纯粹的黑暗。","choices":[{"k":"A","label":"往左走","to":"P5"},{"k":"B","label":"往前走","to":"P6"}]},"P3":{"title":"闪烁的灯光","delta":-5,"text":"灯开始闪。你觉得自己走错了方向。","choices":[{"k":"A","label":"往回走","to":"P6"},{"k":"B","label":"往前走","to":"P7"},{"k":"C","label":"往旁边走","to":"P5"},{"k":"D","label":"收集钥匙 A","need":{"flag":"p9a"},"once":true,"do":[{"give":"keyA"}],"hint":"需要先在电梯处开始收集"}]},"P4":{"title":"地毯水","delta":-20,"text":"你俯身喝了地毯水。咸、腥、发苦，胃里翻江倒海。","choices":[{"k":"A","label":"回到原点","to":"P1"}]},"P5":{"title":"黑暗中的笑脸","delta":-10,"text":"灯灭了。黑暗里有一张白色的笑脸靠近——然后灯亮了，什么也没有。","choices":[{"k":"A","label":"继续深入","to":"P8"},{"k":"B","label":"往回走","to":"P9"},{"k":"C","label":"往左走","to":"P10"},{"k":"D","label":"往右走","to":"P11"},{"k":"E","label":"收集钥匙 B","need":{"flag":"p9a"},"once":true,"do":[{"give":"keyB"}],"hint":"需要先在电梯处开始收集"},{"k":"F","label":"用手电筒前往最黑暗的地方","to":"P43","need":{"has":"flashlight"},"hint":"需要手电筒"}]},"P6":{"title":"死路","delta":-5,"text":"死路。墙上的霉斑像一张人脸。","choices":[{"k":"A","label":"返回","to":"P9"},{"k":"B","label":"收集钥匙 C，走进右边出现的通道","to":"P8","need":{"flag":"p9a"},"once":true,"do":[{"give":"keyC"}],"hint":"需要先在电梯处开始收集"}]},"P7":{"title":"写着「2」的钥匙","delta":-20,"text":"绕了一圈又回到原点。墙上有攀爬的痕迹，缝隙里卡着一把写着「2」的钥匙。","onEnter":[{"give":"key2"}],"choices":[{"k":"A","label":"回到原点","to":"P1"}]},"P8":{"title":"墙角","delta":-15,"text":"墙角立着电线杆子一样的东西。你意识到危险。","choices":[{"k":"A","label":"离开","to":"P3"},{"k":"B","label":"收集钥匙 D","need":{"flag":"p9a"},"once":true,"do":[{"give":"keyD"}],"hint":"需要先在电梯处开始收集"},{"k":"C","label":"离开","to":"P3","need":{"flag":"p8b"}},{"k":"D","label":"进入密道","to":"P9","need":{"flag":"p8b"}}]},"P9":{"title":"电梯","delta":0,"text":"一排电梯门。门边刻着四个钥匙形状的凹槽。","choices":[{"k":"A","label":"开始收集","to":"P1"},{"k":"B","label":"离开","to":"P3"},{"k":"C","label":"开启！！！","to":"P13","need":{"hasEach":["keyA","keyB","keyC","keyD"]},"hint":"需要集齐 A、B、C、D 四把钥匙"}]},"P10":{"title":"它也发现了你","delta":-20,"tags":["entity"],"text":"电线杆子动了。它发现你，冲过来，你身后的门自己开了。","choices":[{"k":"A","label":"进入吧","to":"P14"}]},"P11":{"title":"脚底一滑","delta":-15,"text":"脚底一滑，失重感吞掉了你。","choices":[{"k":"A","label":"摔下去","to":"P248"}]},"P12":{"title":"这不是原点","delta":-15,"text":"你靠着墙睡着，又醒，再睡。梦里全是黄色。","choices":[{"k":"A","label":"继续睡觉","to":"P247"},{"k":"B","label":"走开","to":"P11"}]},"P13":{"title":"电梯启动","delta":-5,"text":"电梯门打开。轿厢里放着一瓶杏仁水，面板上只有两层按钮。","onEnter":[{"give":"almond","n":1}],"notes":["原稿同时标了 +10 与 -5，此处取 -5，+10 可能是喝下杏仁水的效果，待确认"],"choices":[{"k":"A","label":"到达 Level 1","to":"P15"}]},"P14":{"title":"马尼拉房间","delta":5,"text":"马尼拉房间。桌上一瓶杏仁水、一本 MEG 手册，墙上贴着实体图鉴：窃皮者、猎犬、肢团、窗户、无面灵、死亡飞蛾。","notes":["原稿标 +10 与 +5，取 +5"],"choices":[{"k":"A","label":"我出去了。","to":"P245"}]},"P43":{"title":"最黑暗的地方（未完成）","status":"todo","delta":0,"note":"原稿未展开","text":"你走进了最黑暗的地方。那里还没有被写下来。","choices":[]},"P15":{"title":"Level 1 · 存档点","delta":10,"save":true,"text":"Level 1。像一座地下停车场，灯管一直延伸到看不见的地方。你在地上摸到一瓶杏仁水。","onEnter":[{"give":"almond","n":1}],"choices":[{"k":"A","label":"向前走","to":"P16","need":{"notFlag":"p34a"},"hint":"这条路已经走过一次，不会再出现了"},{"k":"B","label":"向左走","to":"P17"},{"k":"C","label":"向右走","to":"P18","danger":true}]},"P16":{"title":"狭窄的道路","delta":-5,"text":"经过一段十分狭窄的道路，你来到一处较空旷的地方，很快就看见一个人。","choices":[{"k":"A","label":"靠近","to":"P19"},{"k":"B","label":"向前走","to":"P20"},{"k":"C","label":"向右走","to":"P21"}]},"P17":{"title":"储物室","delta":-5,"text":"一间开着门的储物室，里面有瓶杏仁水。就在这时停电了。","choices":[{"k":"A","label":"关门躲进去","to":"P22"},{"k":"B","label":"跑！","to":"P23"}]},"P18":{"title":"笑魇","delta":-20,"tags":["combat","entity"],"entity":"笑魇","text":"很多笑魇。其中三只已经靠近了你，嘴角一直咧到耳根。","choices":[{"k":"A","label":"消耗 3 瓶杏仁水，驱赶后跑开","to":"P15","need":{"has":"almond","n":3},"do":[{"take":"almond","n":3}]},{"k":"B","label":"杏仁水不足，被杀死","to":"P252","need":{"not":{"has":"almond","n":3}},"danger":true},{"k":"C","label":"消耗 3 点驱笑剂容量，从岔路前进","to":"P30","need":{"uses":"smile","n":3},"do":[{"use":"smile","n":3}]},{"k":"D","label":"前进","to":"P30","need":{"visited":"P30"}},{"k":"E","label":"返回","to":"P15","need":{"visited":"P30"}}]},"P19":{"title":"MEG 工作人员","delta":5,"text":"他也发现了你，自我介绍是 MEG 的工作人员，名叫荀师。他说 Alpha 基地就在附近，右右就到了。","choices":[{"k":"A","label":"向右走","to":"P21"},{"k":"B","label":"向前走","to":"P20"}]},"P20":{"title":"同款工服","delta":-5,"text":"你果断向前走，发现一个人，衣服和刚才那位同款。他前面是死路。","choices":[{"k":"A","label":"靠近","to":"P24"},{"k":"B","label":"原路返回","to":"P19"}]},"P21":{"title":"MEG","delta":5,"text":"你从小路过去，又向左走，一个人带着你向右走，来到一处写着「MEG」的地方。","choices":[{"k":"A","label":"进入","to":"P25"}]},"P22":{"title":"门消失了","delta":-10,"text":"储物间里除了杏仁水，还有一瓶剩 4 容量的驱笑剂和一些杂物，死老鼠和头发。供电恢复时，门已经消失了。你被气晕了。","onEnter":[{"give":"almond","n":1},{"give":"smile","remaining":4},{"give":"junk"}],"choices":[{"k":"A","label":"事已至此，先睡觉吧。","need":{"notFlag":"p22a"},"do":[{"sanity":-10}]},{"k":"B","label":"伤心地睡觉","need":{"flag":"p22a"},"do":[{"sanity":-10}]},{"k":"C","label":"愤怒地睡觉","to":"P26","need":{"flag":"p22b"},"do":[{"sanity":-10}]},{"k":"D","label":"我是不会睡的！！！！","to":"E3"}]},"P23":{"title":"屁滚尿流","delta":-5,"text":"你直接滚走了，途中捡到一瓶杏仁水，还捡到一把手电筒。供电恢复正常。","onEnter":[{"give":"almond","n":1},{"give":"flashlight"}],"choices":[{"k":"A","label":"继续深入","to":"P21"},{"k":"B","label":"进入旁边的储藏","to":"P175","need":{"flag":"p175c"}},{"k":"C","label":"再进一次","to":"P175","need":{"flag":"p175c"}}]},"P24":{"title":"窃皮者","delta":-20,"tags":["combat","entity"],"entity":"窃皮者","text":"你被窃皮者发现了。它正试着把你的脸套到自己头上。","choices":[{"k":"A","label":"消耗 2 瓶杏仁水，然后原路返回","to":"P20","need":{"has":"almond","n":2},"do":[{"take":"almond","n":2}]},{"k":"B","label":"没有任何物品，被杀死","to":"P252","need":{"not":{"has":"almond","n":2}},"danger":true}]},"P25":{"title":"MEG 基地","delta":10,"text":"你成了 MEG 的工作人员，编号 3232，和 3230、3231、3233、3234 一组。每天整理仓库、搬东西，工资是每天 2 瓶杏仁水。你拿到一张 MEG 工作牌。","onEnter":[{"give":"badge"}],"choices":[{"k":"A","label":"去睡觉","to":"P28"},{"k":"B","label":"去商店看看","to":"P29"},{"k":"W","label":"领取今天的 2 瓶杏仁水","do":[{"give":"almond","n":2}],"repeatable":true,"need":{"has":"badge"}}]},"P26":{"title":"天花板上的门","delta":-10,"text":"你继续睡了三天，像过了三年。天花板上出现一扇门，你用杂物当梯子爬了出去。","choices":[{"k":"A","label":"跑回去","to":"P15"},{"k":"B","label":"继续走","to":"P23"}]},"P27":{"title":"玻璃门","delta":-5,"text":"死路，但地上有一根能量棒。你不经意间发现一扇玻璃门。","onEnter":[{"give":"energybar","n":1}],"choices":[{"k":"A","label":"返回","to":"P15"},{"k":"B","label":"进入玻璃门","to":"P207"}]},"P28":{"title":"宿舍","delta":5,"text":"室友在聊天。一个叫刘焯的人说 Level 11 是座城市，非常安全。","choices":[{"k":"A","label":"去商店","to":"P29"},{"k":"B","label":"去厕所","to":"P31"},{"k":"C","label":"睡觉，睡醒去工作","to":"P32"},{"k":"D","label":"随便走走","to":"P33"},{"k":"E","label":"随便滚滚","to":"P34"},{"k":"F","label":"永久工作","to":"E2","need":{"counter":"work","gte":3},"hint":"工作次数还不够"}]},"P29":{"title":"商店","delta":0,"tags":["shop"],"text":"商店。墙上贴着整个基地的地图：宿舍、活动区、仓库。你亲眼看见一个人摔倒后切了出去。","shop":{"note":"交易物必须状态满（例如杏仁水必须是满瓶）","currency":"almond","trades":[{"id":"flashlight","label":"1 瓶杏仁水 ⇌ 1 手电筒","cost":1,"give":"flashlight"},{"id":"slot","label":"1 瓶杏仁水 ⇌ 1 物品栏","cost":1,"do":[{"slots":1}]},{"id":"mothjelly","label":"3 瓶杏仁水 ⇌ 1 块下蛾果冻","cost":3,"give":"mothjelly"},{"id":"energybar","label":"5 瓶杏仁水 ⇌ 1 能量棒","cost":5,"give":"energybar"},{"id":"firesalt","label":"2 瓶杏仁水 ⇌ 1 袋火盐","cost":2,"give":"firesalt"},{"id":"smile","label":"5 瓶杏仁水 ⇌ 1 瓶驱笑剂（容量 10）","cost":5,"give":"smile"},{"id":"lightning","label":"6 瓶杏仁水 ⇌ 1 瓶装闪电","cost":6,"give":"lightning"},{"id":"medicine","label":"2 瓶杏仁水 ⇌ 1 份药","cost":2,"give":"medicine"},{"id":"royalration","label":"20 瓶杏仁水 ⇌ 1 份皇家口粮（10 块）","cost":20,"give":"royalration"},{"id":"key11","label":"20 瓶杏仁水 ⇌ 1 把 Level 11 层级密钥","cost":20,"give":"key11"},{"id":"maxsanity","label":"1 瓶杏仁水 ⇌ +10 理智上限","cost":1,"do":[{"maxSanity":10}]},{"id":"pesticide","label":"5 瓶杏仁水 ⇌ 1 瓶杀虫剂（容量 10）","cost":5,"give":"pesticide"}]},"choices":[{"k":"A","label":"回宿舍工作","to":"P32"},{"k":"B","label":"回宿舍","to":"P28"}]},"P30":{"title":"瓶装闪电","delta":-10,"text":"地上躺着两瓶瓶装闪电，前面是一段黑暗的路。","onEnter":[{"give":"lightning","n":2}],"choices":[{"k":"A","label":"返回","to":"P15"},{"k":"B","label":"用手电筒继续深入","to":"P35","need":{"has":"flashlight"},"hint":"需要手电筒"}]},"P31":{"title":"厕所（未完成）","status":"todo","delta":0,"note":"原稿未展开","text":"厕所的门在身后合上。这里还没有被写下来。","choices":[]},"P32":{"title":"仓库工作","delta":0,"text":"仓库里的货箱堆到天花板，日光灯在水泥地上照出一格一格的影子。你把箱子从这头搬到那头，没有人告诉你这样做的意义。\n工作一次，工作次数就加一。","note":"原稿没有写工作之后的剧情；这里先提供可重复的「继续工作」，用来攒 P28「永久工作」需要的 3 次。","choices":[{"k":"A","label":"继续工作","to":"P32","do":[{"counter":"work","n":1}],"hint":"工作次数 +1"},{"k":"B","label":"下班，回宿舍","to":"P28"}]},"P33":{"title":"随便走走（未完成）","status":"todo","delta":0,"note":"原稿未展开","text":"你在基地里随便走。走到哪里，还没有被写下来。","choices":[]},"P34":{"title":"随便滚滚（未完成）","status":"todo","delta":0,"note":"原稿未展开；这里应设置 p34a 标记","text":"你在地上滚了一圈。后面的事还没有被写下来。","choices":[]},"P35":{"title":"黑暗的路（未完成）","status":"todo","delta":0,"note":"原稿未展开","text":"手电光照出去，黑暗向前延伸。前面还没有被写下来。","choices":[]},"P175":{"title":"储藏（未完成）","status":"todo","delta":0,"note":"原稿未展开；这里应有 C 选项用于设置 p175c","text":"旁边的储藏间。里面还没有被写下来。","choices":[]},"P207":{"title":"玻璃门后（未完成）","status":"todo","delta":0,"note":"原稿未展开","text":"玻璃门后面。那里还没有被写下来。","choices":[]},"P245":{"title":"Level 0 · 游荡","delta":-10,"text":"你又回到了 Level 0，游荡着，快死了。","choices":[{"k":"A","label":"向前走","to":"P246"},{"k":"B","label":"向左走","to":"P247"}]},"P246":{"title":"上锁的门","delta":-5,"text":"一扇门，需要钥匙才能进。","choices":[{"k":"A","label":"返回","to":"P248"},{"k":"B","label":"前进","to":"P247"},{"k":"C","label":"用钥匙 B 进入","to":"P250","need":{"has":"keyB"}}]},"P247":{"title":"红与蓝","delta":-5,"text":"前方有两个区域，一半红一半蓝。","choices":[{"k":"A","label":"去红","to":"P251"},{"k":"B","label":"去蓝","to":"P321"},{"k":"C","label":"直接跑","to":"P249"}]},"P248":{"title":"艰难的行走","delta":-5,"text":"你艰难地行走着。脚下的地毯像浸了水。","choices":[{"k":"A","label":"继续走","to":"P6"},{"k":"B","label":"回去","to":"P10"},{"k":"C","label":"向右走","to":"P245"}]},"P249":{"title":"你走到这里了","delta":-5,"text":"你走到这里了。四周什么也没有。","choices":[{"k":"A","label":"好的","to":"P246"},{"k":"B","label":"后退","to":"P6"},{"k":"C","label":"跳一下","to":"P5"}]},"P250":{"title":"门后","delta":-5,"text":"门后是一堵很特殊的墙。","choices":[{"k":"A","label":"切入","to":"P15"},{"k":"B","label":"返回","to":"P11"}]},"P251":{"title":"红室","delta":-35,"text":"红室。Level 0 的子层级，一切都是红的。你要死了。","choices":[{"k":"A","label":"向前走","to":"P252"},{"k":"B","label":"向左走","to":"P253"}]},"P252":{"title":"惨死","delta":0,"ending":true,"kind":"death","text":"你被实体杀死了，你死得很惨。","choices":[],"no":"结局十八"},"P253":{"title":"还剩一小时","delta":-25,"text":"你只能活一个小时了，悲伤不已。","choices":[{"k":"A","label":"跑","to":"P254"}]},"P254":{"title":"被逼杀","delta":-20,"text":"实体把你逼到了墙角。","choices":[{"k":"A","label":"跑","to":"P255"},{"k":"B","label":"不再抵抗","to":"P252"}]},"P255":{"title":"你与死亡","delta":0,"ending":true,"kind":"death","text":"「小哈，你死了。」","choices":[],"no":"结局十九"},"P321":{"title":"Level 0.1 · 天顶站","delta":0,"text":"天顶站。巨大的壳状建筑。有人建议你返回。","choices":[{"k":"A","label":"原路返回","to":"P247"},{"k":"B","label":"前进","to":"P322"}]},"P322":{"title":"残片","delta":-5,"text":"你捡到一块残片，不知道有什么用。","onEnter":[{"give":"shard"}],"choices":[{"k":"A","label":"原地切出","to":"P14"},{"k":"B","label":"再走走","to":"P323"}]},"P323":{"title":"绝对零度","delta":0,"ending":true,"kind":"death","text":"你被冻死了。","choices":[],"no":"结局二十六"},"E2":{"title":"工作狂","text":"你在 M.E.G. 干了一辈子。最后一次下班，你倒在仓库门口，没人记得你的编号。","ending":true,"kind":"bad","no":"结局2","delta":0,"choices":[]},"E3":{"title":"不眠之夜","text":"你不肯睡。灯一盏一盏灭掉，最后只剩你的眼睛还睁着。","ending":true,"kind":"bad","no":"结局三","delta":0,"choices":[]},"E_LOST":{"title":"理智归零","text":"理智值降至 0，日光灯的嗡鸣吞没了你。","ending":true,"kind":"death","no":"结局 · 失去理智","delta":0,"choices":[]}}};</script>
+<script>/*!
+ * 参考引擎（纯逻辑，不碰 DOM）：证明 story.js 的数据结构能被直接驱动。
+ * 浏览器：window.createEngine(STORY)；Node：require('./engine.js')(STORY)
+ * 渲染层只需要：读 state.page 的 title/text/choices + 调 choose(k)。
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory;
+  else root.createEngine = factory;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function createEngine(STORY) {
 
-/* ---------------------------------------------------------------------------
-   自动攻略分析 —— 全部从 STORY / ITEMS 现算，改剧情攻略自动跟着变。
-   玩法：P1 出发 → 捡道具 / 拿标记 → 打开条件 → 走到结局。
-   --------------------------------------------------------------------------- */
-window.ANALYZE = (function () {
-  var ITEMS = window.ITEMS || {};
-  var STORY = window.STORY || {};
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
-  function pages() {
-    return Object.keys(STORY).map(Number).sort(function (a, b) { return a - b; });
+  function newState() {
+    var s = {
+      page: STORY.config.start,
+      sanity: STORY.config.sanity.start,
+      maxSanity: STORY.config.sanity.max,
+      slots: STORY.config.inventory.size,
+      items: {},          // id -> { count, remaining?, }
+      flags: {},          // 一次性标记
+      counters: {},       // 可累加计数
+      visited: [],        // 到过的页 id
+      seen: {},           // onEnter 是否已结算
+      once: {},           // 一次性选项是否已选过（"P3:D" -> true）
+      debuffs: {},        // 'energybar' -> true 之类
+      immunity: 0,        // 剩余免疫页数
+      steps: 0,
+      ending: null,
+      dropped: []        // 本回合因为背包满而没捡起来的东西
+    };
+    enter(s);
+    return s;
   }
-  function itemName(k) {
-    var it = ITEMS[k];
-    return it ? it.name : k;
-  }
-  function needLabel(need) {
-    if (!need) return '';
-    if (need === 'all') return '集齐钥匙 A、B、C、D';
-    if (need === 'quest') return '先在 P9 选 A「开始收集」';
-    if (need === 'p7a') return '先选过 P7 的 A「回到原点」';
-    if (need === 'flashlight') return '持有手电筒（剧情里还没有获取途径）';
-    return '持有' + itemName(need);
-  }
-  function sourcesOf(need) {
-    if (!need) return [];
-    if (need === 'all') {
-      return ['A', 'B', 'C', 'D'].reduce(function (acc, k) { return acc.concat(sourcesOf(k)); }, []);
+
+  function has(s, id, n) { return !!(s.items[id] && s.items[id].count >= (n || 1)); }
+  function count(s, id) { return s.items[id] ? s.items[id].count : 0; }
+
+  function canUse(s, need) {
+    if (!need) return true;
+    if (need.has && !has(s, need.has, need.n)) return false;
+    if (need.hasEach) {
+      for (var i = 0; i < need.hasEach.length; i++) if (!has(s, need.hasEach[i], 1)) return false;
     }
-    if (need === 'quest') return [{ page: 9, via: 'P9 选 A「开始收集」' }];
-    if (need === 'p7a') return [{ page: 7, via: 'P7 选 A「回到原点」' }];
-    var out = [];
-    pages().forEach(function (p) {
-      var d = STORY[p];
-      if (d.grant === need) out.push({ page: p, via: '到达 P' + p + ' 自动获得' });
-      (d.options || []).forEach(function (op) {
-        if (op.give === need) out.push({ page: p, via: 'P' + p + ' 选 ' + op.key + '「' + op.text + '」' });
-      });
-    });
-    return out;
-  }
-  function conditions() {
-    var seen = {}, list = [];
-    pages().forEach(function (p) {
-      (STORY[p].options || []).forEach(function (op) {
-        if (op.need && !seen[op.need]) {
-          seen[op.need] = true;
-          list.push({ need: op.need, label: needLabel(op.need), sources: sourcesOf(op.need) });
-        }
-      });
-    });
-    return list;
-  }
-  function endings() {
-    return pages().filter(function (p) { return !!STORY[p].ending; });
-  }
-  function missing() {
-    var seen = {}, list = [];
-    pages().forEach(function (p) {
-      (STORY[p].options || []).forEach(function (op) {
-        if (!STORY[op.to] && !seen[op.to]) { seen[op.to] = true; list.push(op.to); }
-      });
-    });
-    return list.sort(function (a, b) { return a - b; });
-  }
-
-  /* 广搜：状态 = 页 + 道具 + 标记 + 已领过奖励的页。第一次到某页就是最短路线。 */
-  function search() {
-    var ITEM = Object.keys(ITEMS);
-    var FLAGS = ['quest', 'p7a'];
-    var GRANT = pages().filter(function (p) { return STORY[p].grant; });
-    var im = {}, fm = {}, gm = {};
-    ITEM.forEach(function (k, i) { im[k] = i; });
-    FLAGS.forEach(function (k, i) { fm[k] = i; });
-    GRANT.forEach(function (p, i) { gm[String(p)] = i; });
-
-    function bit(map, k) { return map[k] === undefined ? 0 : (1 << map[k]); }
-    function hasItem(st, k) { return !!(st.i & bit(im, k)); }
-    function hasFlag(st, f) { return !!(st.f & bit(fm, f)); }
-    function can(st, need) {
-      if (!need) return true;
-      if (need === 'all') return ['A', 'B', 'C', 'D'].every(function (k) { return hasItem(st, k); });
-      if (need === 'quest') return hasFlag(st, 'quest');
-      if (need === 'p7a') return hasFlag(st, 'p7a');
-      return hasItem(st, need);
+    if ('uses' in need && need.uses) {
+      var it = s.items[need.uses];
+      if (!it || (it.remaining == null ? it.count : it.remaining) < (need.n || 1)) return false;
     }
+    if (need.flag && !s.flags[need.flag]) return false;
+    if (need.notFlag && s.flags[need.notFlag]) return false;
+    if (need.visited && s.visited.indexOf(need.visited) < 0) return false;
+    if (need.counter && (s.counters[need.counter] || 0) < (need.gte || 1)) return false;
+    if (need.all) for (var a = 0; a < need.all.length; a++) if (!canUse(s, need.all[a])) return false;
+    if (need.any) { var ok = false; for (var b = 0; b < need.any.length; b++) if (canUse(s, need.any[b])) ok = true; if (!ok) return false; }
+    if (need.not && canUse(s, need.not)) return false;
+    return true;
+  }
 
-    function skey(st) { return st.p + '|' + st.i + '|' + st.f + '|' + st.t; }
-
-    var start = { p: 1, i: 0, f: 0, t: 0 };
-    var seen = {}, prev = {}, dist = {};
-    seen[skey(start)] = true;
-    dist[skey(start)] = 0;
-    var queue = [start], head = 0;
-    var first = {};          // page -> { key, steps }
-    first[1] = { key: skey(start), steps: 0 };
-
-    while (head < queue.length) {
-      var st = queue[head++];
-      var d = STORY[st.p];
-      if (!d || !d.options) continue;
-
-      d.options.forEach(function (op, oi) {
-        if (op.give === 'quest' ? hasFlag(st, 'quest') : (op.give && hasItem(st, op.give))) return;
-        if (!can(st, op.need)) return;
-
-        var ni = st.i, nf = st.f, nt = st.t;
-
-        if (op.to === st.p) {          // 原地领取：不跳页
-          if (op.give === 'quest') nf |= bit(fm, 'quest');
-          else if (op.give) ni |= bit(im, op.give);
-          var self = { p: st.p, i: ni, f: nf, t: nt };
-          var sk = skey(self);
-          if (!seen[sk]) { seen[sk] = true; prev[sk] = { from: skey(st), opt: oi }; dist[sk] = dist[skey(st)] + 1; queue.push(self); }
-          return;
-        }
-
-        if (op.consume && hasItem(st, op.consume)) ni &= ~bit(im, op.consume);
-        if (op.give === 'quest') nf |= bit(fm, 'quest');
-        else if (op.give) ni |= bit(im, op.give);
-        if (op.flag) nf |= bit(fm, op.flag);
-
-        var nd = STORY[op.to];
-        if (nd && nd.grant && !(st.t & bit(gm, String(op.to)))) {
-          nt |= bit(gm, String(op.to));
-          ni |= bit(im, nd.grant);
-        }
-        var ns = { p: op.to, i: ni, f: nf, t: nt };
-        var nk = skey(ns);
-        if (!seen[nk]) {
-          seen[nk] = true;
-          prev[nk] = { from: skey(st), opt: oi };
-          dist[nk] = dist[skey(st)] + 1;
-          queue.push(ns);
-          if (!first[op.to]) first[op.to] = { key: nk, steps: dist[nk] };
-        }
-      });
+  function grant(s, id, n, remaining) {
+    var it = s.items[id] || (s.items[id] = { count: 0 });
+    var cap = STORY.items[id] && STORY.items[id].cap;
+    if (s.slots != null) {
+      var used = Object.keys(s.items).length;
+      if (!s.items[id] && used >= s.slots) return false; // 背包满：捡不起来，由渲染层提示丢弃
     }
+    it.count += (n || 1);
+    if (cap) it.count = Math.min(it.count, cap);
+    if (remaining != null) it.remaining = remaining;
+    if (STORY.items[id] && STORY.items[id].uses && it.remaining == null) it.remaining = STORY.items[id].cap;
+    return true;
+  }
 
-    function actionsOf(k) {
-      var acts = [];
-      while (prev[k]) {
-        var pr = prev[k];
-        acts.unshift({ page: +pr.from.split('|')[0], opt: pr.opt });
-        k = pr.from;
+  function applyDo(s, list) {
+    if (!list) return;
+    for (var i = 0; i < list.length; i++) {
+      var op = list[i];
+      if (op.give) { if (grant(s, op.give, op.n, op.remaining) === false) s.dropped.push(op.give); }
+      if (op.take) {
+        var t = s.items[op.take];
+        if (t) { t.count -= (op.n || 1); if (t.count <= 0) delete s.items[op.take]; }
       }
-      return acts;
+      if (op.use) {
+        var u = s.items[op.use];
+        if (u && u.remaining != null) { u.remaining -= (op.n || 1); if (u.remaining <= 0) delete s.items[op.use]; }
+        else if (u) { u.count -= (op.n || 1); if (u.count <= 0) delete s.items[op.use]; }
+      }
+      if (op.sanity) s.sanity += op.sanity;
+      if (op.maxSanity) { s.maxSanity += op.maxSanity; s.sanity += op.maxSanity; }
+      if (op.slots) s.slots += op.slots;
+      if (op.flag) s.flags[op.flag] = true;
+      if (op.counter) s.counters[op.counter] = (s.counters[op.counter] || 0) + (op.n || 1);
+      if (op.debuff) s.debuffs[op.debuff] = true;
+      if (op.cure === 'all') s.debuffs = {};
+      else if (Array.isArray(op.cure)) op.cure.forEach(function (d) { delete s.debuffs[d]; });
+      s.sanity = Math.max(0, Math.min(s.sanity, s.maxSanity));
     }
-
-    /* 按引擎同样的规则把一条路线重放一遍，得到真实理智值 */
-    function replay(acts) {
-      var st = { page: 1, sanity: 100, items: {}, flags: {}, taken: {} };
-      acts.forEach(function (a) {
-        var op = STORY[st.page].options[a.opt];
-        if (op.consume && st.items[op.consume]) { st.items[op.consume] -= 1; if (!st.items[op.consume]) delete st.items[op.consume]; }
-        if (op.give === 'quest') st.flags.quest = true;
-        else if (op.give) st.items[op.give] = (st.items[op.give] || 0) + 1;
-        if (op.flag) st.flags[op.flag] = true;
-        if (op.to === st.page) return;
-        st.page = op.to;
-        var d = STORY[st.page];
-        if (!d) return;
-        var gave = false;
-        if (d.grant && !st.taken[st.page]) { st.taken[st.page] = true; st.items[d.grant] = (st.items[d.grant] || 0) + 1; gave = true; }
-        if (typeof d.sanity === 'number' && d.sanity !== 0) {
-          if (!(d.sanity > 0 && st.taken[st.page] && !gave)) {
-            st.sanity = Math.max(0, Math.min(100, st.sanity + d.sanity));
-          }
-        }
-      });
-      return st.sanity;
-    }
-
-    function routeTo(page, label) {
-      var f = first[page];
-      if (!f) return null;
-      var acts = actionsOf(f.key);
-      var steps = [1];
-      var keys = [];
-      acts.forEach(function (a) {
-        var op = STORY[a.page].options[a.opt];
-        keys.push(op.key);
-        steps.push(op.to);
-      });
-      return { page: page, label: label, path: steps, keys: keys, sanity: replay(acts) };
-    }
-
-    var routes = [];
-    endings().forEach(function (p) { var r = routeTo(p, '结局'); if (r) routes.push(r); });
-    missing().forEach(function (p) { var r = routeTo(p, '待续'); if (r) routes.push(r); });
-
-    var reached = pages().filter(function (p) { return first[p]; });
-    return { routes: routes, reached: reached, total: pages().length };
   }
 
-  return {
-    pages: pages,
-    itemName: itemName,
-    needLabel: needLabel,
-    conditions: conditions,
-    endings: endings,
-    missing: missing,
-    search: search
-  };
-})();
+  function enter(s) {
+    var p = STORY.pages[s.page];
+    if (!p) return;
+    if (s.visited.indexOf(s.page) < 0) s.visited.push(s.page);
+    if (!s.seen[s.page] && p.onEnter) { applyDo(s, p.onEnter); s.seen[s.page] = true; }
+    else if (!s.seen[s.page]) s.seen[s.page] = true;
+    s.sanity += (p.delta || 0);
+    if (s.immunity > 0) s.sanity = Math.max(s.sanity, 0);
+    if (s.debuffs.energybar && !s.immunity) s.sanity -= 5;
+    if (s.immunity > 0) s.immunity--;
+    s.sanity = Math.max(0, Math.min(s.sanity, s.maxSanity));
+    if (p.ending) s.ending = s.page;
+    if (s.sanity <= 0 && !s.ending) { s.page = STORY.config.sanity.deathEnding; s.ending = s.page; }
+  }
 
+  /* 渲染层用：当前页可点的选项（过滤掉条件不满足与已选过的一次性选项） */
+  function choicesOf(s) {
+    var p = STORY.pages[s.page];
+    if (!p || p.ending) return [];
+    return (p.choices || []).filter(function (c) {
+      return canUse(s, c.need) && !(c.once && s.once[s.page + ':' + c.k]);
+    });
+  }
 
+  function choose(s, k) {
+    var p = STORY.pages[s.page];
+    if (!p || p.ending) return s;
+    var c = choicesOf(s).filter(function (x) { return x.k === k; })[0];
+    if (!c) return s;
+    s.dropped = [];
+    if (c.once) s.once[s.page + ':' + c.k] = true;
+    // 专有记号 p{页数}{选项}：在 P34 选 A 就自动置位 p34a，不用手写 flag
+    var m = /^P(\d+)$/.exec(s.page);
+    if (m) s.flags['p' + m[1] + String(c.k).toLowerCase()] = true;
+    applyDo(s, c.do);
+    s.steps++;
+    if (c.to) { s.page = c.to; enter(s); }
+    return s;
+  }
+
+  /* 使用道具（喝杏仁水、吃药、吃口粮……），返回 null 表示成功，否则返回原因 */
+  function useItem(s, id) {
+    var it = STORY.items[id], box = s.items[id];
+    if (!box || !it || !it.use) return '这个用不了';
+    var u = it.use;
+    if (u.sanity === 'full') s.sanity = s.maxSanity;
+    else if (typeof u.sanity === 'number') s.sanity += u.sanity;
+    if (u.cure === 'all') s.debuffs = {};
+    else if (Array.isArray(u.cure)) u.cure.forEach(function (d) { delete s.debuffs[d]; });
+    if (u.debuff) s.debuffs[u.debuff] = true;
+    if (u.immunityPages) s.immunity = u.immunityPages;
+    if (box.remaining != null) { box.remaining -= 1; if (box.remaining <= 0) delete s.items[id]; }
+    else { box.count -= 1; if (box.count <= 0) delete s.items[id]; }
+    s.sanity = Math.max(0, Math.min(s.sanity, s.maxSanity));
+    return null;
+  }
+
+  function save(s) { return JSON.stringify(s); }
+  function load(str) { return JSON.parse(str); }
+
+  return { newState: newState, choose: choose, choicesOf: choicesOf, canUse: canUse,
+           useItem: useItem, applyEffects: applyDo, save: save, load: load,
+           pages: function () { return STORY.pages; }, story: STORY };
+});
 </script>
-<script>
-const { ITEMS, STORY } = window;
+<script>/* 后室文字冒险 · 渲染层（数据来自 window.STORY，逻辑来自 window.createEngine） */
+(function () {
+  'use strict';
 
-const SAVE = 'backrooms-story-v2';
-const SLOTS = 8;
-const ORDER = ['two','A','B','C','D','almond','shard','flashlight'];
-const NEED_HINT = {
-  quest: '需要先在电梯处开始收集',
-  all: '需要集齐 A、B、C、D 四把钥匙',
-  p7a: '需要先选过第 7 页的 A 选项',
-  two: '需要写着「2」的钥匙',
-  flashlight: '需要手电筒（本作暂无获取途径）',
-};
-const layer = document.getElementById('layers');
+  var STORY = window.STORY;
+  var E = window.createEngine(STORY);
+  var PROG = 'backrooms-progress-v2';
+  var SAVE = (STORY.config.save && STORY.config.save.key) || 'backrooms-save-v2';
+  var GUIDE_PASS = '32';
 
-function fresh() {
-  return { page: 1, sanity: 100, items: {}, flags: {}, steps: 0, previous: 1, taken: {} };
-}
-function load() {
-  try {
-    const raw = localStorage.getItem(SAVE);
-    if (!raw) return fresh();
-    const d = JSON.parse(raw);
-    return Object.assign(fresh(), d);
-  } catch (e) { return fresh(); }
-}
-function save() { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {} }
+  var s = null;
+  var history = [];
+  var msg = '';
+  var overlayKind = null; // 'bag' | 'shop' | 'guide' | 'pw' | 'end'
 
-let s = load();
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function num(id) { var m = /^P(\d+)$/.exec(id); return m ? +m[1] : 0; }
+  function itemName(id) { var it = STORY.items[id]; return it ? it.name : id; }
+  function itemDesc(id) { var it = STORY.items[id]; return it && it.desc ? it.desc : ''; }
+  function itemCount(id) { var b = s.items[id]; if (!b) return 0; return b.remaining != null ? b.remaining : b.count; }
+  function bagUsed() { return Object.keys(s.items).length; }
+  function enabled(c) {
+    if (!E.canUse(s, c.need)) return false;
+    if (c.once && s.once[s.page + ':' + c.k]) return false;
+    return true;
+  }
+  function levelTag(id) {
+    var n = num(id);
+    if (id.indexOf('E') === 0) return '结局';
+    if (n >= 245 && n <= 255) return 'LEVEL 0 · 深处';
+    if (n >= 321 && n <= 323) return 'LEVEL 0.1';
+    if (n >= 15) return 'LEVEL 1';
+    return 'LEVEL 0';
+  }
 
-function owned(k) { return !!s.items[k]; }
-function addItem(k) {
-  if (!k || k === 'quest') { if (k === 'quest') s.flags.quest = true; return; }
-  s.items[k] = (s.items[k] || 0) + 1;
-}
-function takeItem(k) {
-  if (!s.items[k]) return;
-  s.items[k] -= 1;
-  if (s.items[k] <= 0) delete s.items[k];
-}
-function slotsUsed() { return Object.keys(s.items).length; }
+  /* ---------- 存档 ---------- */
+  function persist() { try { localStorage.setItem(PROG, E.save(s)); } catch (e) {} }
+  function snapshot() { try { localStorage.setItem(SAVE, E.save(s)); } catch (e) {} }
+  function loadSnapshot() {
+    try { var d = localStorage.getItem(SAVE); return d ? E.load(d) : null; } catch (e) { return null; }
+  }
+  function hasSnapshot() { var x = loadSnapshot(); return !!(x && x.page); }
 
-function canUse(op) {
-  if (!op.need) return true;
-  if (op.need === 'all') return ['A','B','C','D'].every(owned);
-  if (op.need === 'quest') return !!s.flags.quest;
-  if (op.need === 'p7a') return !!s.flags.p7a;
-  if (op.need === 'flashlight') return owned('flashlight');
-  return owned(op.need);
-}
-function hintFor(op) {
-  if (!op.need) return '';
-  if (NEED_HINT[op.need]) return NEED_HINT[op.need];
-  const it = ITEMS[op.need];
-  return '需要' + (it ? it.name : op.need);
-}
-
-function go(target) {
-  const d = STORY[target];
-  s.previous = s.page;
-  s.page = target;
-  if (d) {
-    const g = d.grant;
-    let gave = false;
-    if (g && !s.taken[target]) { s.taken[target] = true; addItem(g); gave = true; }
-    if (typeof d.sanity === 'number' && d.sanity !== 0) {
-      if (d.sanity > 0 && s.taken[target] && !gave) { /* 已经领过该页奖励，不再加理智 */ }
-      else s.sanity = Math.max(0, Math.min(100, s.sanity + d.sanity));
+  function start(fresh) {
+    if (fresh) {
+      try { localStorage.removeItem(PROG); localStorage.removeItem(SAVE); } catch (e) {}
+      s = E.newState(); history = [];
+    } else {
+      var d = null;
+      try { d = localStorage.getItem(PROG); } catch (e) {}
+      s = d ? E.load(d) : E.newState();
+      history = [];
     }
-  }
-  s.steps += 1;
-  save();
-  window.scrollTo(0, 0);
-  render();
-}
-
-function choose(op) {
-  if (!canUse(op)) return;
-  if (op.give && owned(op.give)) return;
-  if (op.consume) takeItem(op.consume);
-  if (op.give) addItem(op.give);
-  if (op.flag) s.flags[op.flag] = true;
-  if (op.to === s.page) { s.steps += 1; save(); render(); return; }
-  go(op.to);
-}
-
-function el(tag, cls, htmlText) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (htmlText != null) n.innerHTML = htmlText;
-  return n;
-}
-
-function render() {
-  const view = document.getElementById('view');
-  const d = STORY[s.page];
-  document.getElementById('where').textContent = 'P' + s.page + ' / LEVEL 0';
-  document.getElementById('record').textContent = '记录 / ' + String(s.steps + 1).padStart(3, '0');
-  document.getElementById('sanity').textContent = '理智值 ' + s.sanity;
-  const bar = document.getElementById('bar');
-  bar.classList.toggle('low', s.sanity <= 25);
-  bar.firstElementChild.style.width = Math.max(0, Math.min(100, s.sanity)) + '%';
-  document.getElementById('foot').textContent = '进度自动保存于此浏览器 · 第 ' + s.steps + ' 次选择';
-  document.getElementById('bagBtn').textContent = '背包 ' + slotsUsed() + '/' + SLOTS;
-  view.innerHTML = '';
-
-  if (d && d.ending) {
-    view.appendChild(el('h1', null, esc(d.ending)));
-    d.body.forEach(t => view.appendChild(el('p', null, esc(t))));
-    const btn = el('button', 'opt', '<span class="k">↺</span><span class="t">重新开始</span>');
-    btn.onclick = () => { s = fresh(); save(); render(); };
-    const ul = el('ul', 'opts');
-    const li = el('li'); li.appendChild(btn); ul.appendChild(li);
-    view.appendChild(ul);
-    return;
+    msg = '';
+    render();
   }
 
-  if (s.sanity <= 0) {
-    view.appendChild(el('h1', null, '你失去了理智'));
-    view.appendChild(el('p', null, '理智值已经降至 0。日光灯的嗡鸣吞没了你的思绪。'));
-    view.appendChild(el('p', null, '这次旅程结束了。'));
-    const ul = el('ul', 'opts'); const li = el('li');
-    const btn = el('button', 'opt', '<span class="k">↺</span><span class="t">重新开始</span>');
-    btn.onclick = () => { s = fresh(); save(); render(); };
-    li.appendChild(btn); ul.appendChild(li); view.appendChild(ul);
-    return;
+  /* ---------- 选择 ---------- */
+  function pick(k) {
+    var page = STORY.pages[s.page];
+    if (!page || page.ending) return;
+    var c = (page.choices || []).filter(function (x) { return x.k === k; })[0];
+    if (!c || !enabled(c)) return;
+    var prev = s.page;
+    E.choose(s, k);
+    if (s.page !== prev) history.push(prev);
+    var np = STORY.pages[s.page];
+    if (np && np.save && s.page !== prev) snapshot();
+    if (s.dropped && s.dropped.length) {
+      msg = '背包满了，' + s.dropped.map(itemName).join('、') + ' 没能捡起来。先去背包里丢点东西。';
+    } else { msg = ''; }
+    persist();
+    render();
   }
 
-  if (!d) {
-    view.appendChild(el('h1', null, '未完待续'));
-    view.appendChild(el('p', null, esc('你抵达了 P' + s.page + '。这部分原稿尚未上传，故事暂时停在这里。')));
-    view.appendChild(el('p', null, '进度已保留，后续补充剧情后可以继续。'));
-    const ul = el('ul', 'opts'); const li = el('li');
-    const btn = el('button', 'opt', '<span class="k">←</span><span class="t">返回上一段（不重复扣除理智）</span>');
-    btn.onclick = () => { s.page = s.previous; save(); render(); };
-    li.appendChild(btn); ul.appendChild(li); view.appendChild(ul);
-    return;
+  /* ---------- 渲染 ---------- */
+  function render() {
+    var page = STORY.pages[s.page];
+    if (!page) { s = E.newState(); page = STORY.pages[s.page]; }
+    var tag = page.ending ? ('END / ' + (page.no || '结局')) : ('P' + num(s.page) + ' / ' + levelTag(s.page));
+    $('pageTag').textContent = tag;
+
+    $('snum').textContent = s.sanity + '/' + s.maxSanity;
+    $('sbar').style.width = Math.max(0, Math.min(100, (s.sanity / s.maxSanity) * 100)) + '%';
+    $('sbarWrap').className = 'bar' + (s.sanity <= 25 ? ' low' : '');
+    $('bagBtn').textContent = '背包 ' + bagUsed() + '/' + s.slots;
+    $('saveTag').textContent = page.save ? '存档点' : (hasSnapshot() ? '有存档' : '未存档');
+    var work = (s.counters && s.counters.work) || 0;
+    $('workTag').textContent = '工作 ' + work + ' 次';
+    $('workTag').style.display = work > 0 ? '' : 'none';
+    $('foot').textContent = '进度自动保存于此浏览器 · 第 ' + s.steps + ' 次选择';
+
+    var main = $('main');
+    main.innerHTML = '';
+    $('msg').textContent = msg;
+
+    if (page.ending) { renderEnding(main, page); return; }
+
+    main.appendChild(el('h1', null, page.title || ''));
+    main.appendChild(el('p', null, page.text || '')).id = 'text';
+
+    var wrap = $('choices');
+    wrap.innerHTML = '';
+
+    if (page.status === 'todo') {
+      var t = el('div', 'todo');
+      t.textContent = '原稿这部分还没写完（待续）。' + (page.note ? '\n备注：' + page.note : '');
+      wrap.appendChild(t);
+      var back = el('button', 'opt');
+      back.appendChild(el('span', 'k', '↩'));
+      back.appendChild(el('span', null, '回到上一处'));
+      back.addEventListener('click', function () {
+        var prev = history.pop();
+        if (prev) { s.page = prev; persist(); render(); }
+      });
+      wrap.appendChild(back);
+      return;
+    }
+
+    (page.choices || []).forEach(function (c) {
+      if (c.once && s.once[s.page + ':' + c.k]) return;
+      var b = el('button', 'opt' + (enabled(c) ? '' : ' off'));
+      b.appendChild(el('span', 'k', c.k));
+      var body = el('span');
+      body.appendChild(el('span', null, c.label));
+      if (c.danger) body.appendChild(el('span', 'tag', '危险'));
+      if (!enabled(c) && c.hint) body.appendChild(el('span', 'hint', c.hint));
+      b.appendChild(body);
+      b.addEventListener('click', function () { pick(c.k); });
+      wrap.appendChild(b);
+    });
+
+    if (page.shop) renderShop(page);
   }
 
-  view.appendChild(el('h1', null, esc(d.title)));
-  d.body.forEach(t => view.appendChild(el('p', null, esc(t))));
+  function renderEnding(main, page) {
+    var kindMap = { death: '死亡', bad: '坏结局', good: '好结局', neutral: '结局' };
+    main.appendChild(el('div', 'ending-kind', (page.no || '结局') + ' · ' + (kindMap[page.kind] || '结局')));
+    main.appendChild(el('h1', null, page.title || ''));
+    main.appendChild(el('p', null, page.text || ''));
+    var box = el('div');
+    box.id = 'choices';
+    var snap = loadSnapshot();
+    if (page.kind !== 'good' && snap) {
+      var b1 = el('button', 'opt');
+      b1.appendChild(el('span', 'k', '↺'));
+      var t1 = el('span');
+      t1.appendChild(el('span', null, '读取 P15 存档'));
+      t1.appendChild(el('span', 'hint', '回到 Level 1 的存档点'));
+      b1.appendChild(t1);
+      b1.addEventListener('click', function () {
+        s = snap; history = []; msg = '已读取存档。'; snapshot(); persist(); render();
+      });
+      box.appendChild(b1);
+    }
+    var b2 = el('button', 'opt');
+    b2.appendChild(el('span', 'k', '×'));
+    b2.appendChild(el('span', null, '重新开始'));
+    b2.addEventListener('click', function () {
+      if (confirm('清除进度，从前厅重新开始？')) start(true);
+    });
+    box.appendChild(b2);
+    main.appendChild(box);
+  }
 
-  if (d.options && d.options.length) {
-    const ul = el('ul', 'opts');
-    d.options.forEach(op => {
-      const already = op.give && (op.give === 'quest' ? !!s.flags.quest : owned(op.give));
-      const ok = canUse(op) && !already;
-      const label = already ? ' · 已领取' : '';
-      const btn = el('button', 'opt');
-      btn.innerHTML = '<span class="k">' + op.key + '</span><span class="t">' + esc(op.text) + label + '</span>';
-      if (!ok) {
-        btn.disabled = true;
-        if (!already) btn.querySelector('.t').insertAdjacentHTML('beforeend', '<span class="hint">' + esc(hintFor(op)) + '</span>');
+  function renderShop(page) {
+    var shop = page.shop;
+    var cur = shop.currency;
+    var have = itemCount(cur);
+    var wrap = $('choices');
+    wrap.appendChild(el('div', 'sec', '商店 · 以物易物（' + itemName(cur) + '：' + have + ' 瓶）'));
+    if (shop.note) wrap.appendChild(el('div', 'note', shop.note));
+    (shop.trades || []).forEach(function (t) {
+      var row = el('div', 'row');
+      var info = el('div', 'info');
+      info.appendChild(el('div', 'nm', t.label));
+      var ds = [];
+      if (t.give) ds.push(itemName(t.give) + (itemDesc(t.give) ? '：' + itemDesc(t.give) : ''));
+      if (t.do) t.do.forEach(function (op) {
+        if (op.maxSanity) ds.push('理智上限 +' + op.maxSanity);
+        if (op.slots) ds.push('背包格 +' + op.slots);
+      });
+      if (ds.length) info.appendChild(el('div', 'ds', ds.join('；')));
+      row.appendChild(info);
+      var btn = el('button', null, '交易');
+      if (have < t.cost) { btn.className = 'off'; btn.disabled = true; }
+      else {
+        btn.addEventListener('click', function () {
+          E.applyEffects(s, [{ take: cur, n: t.cost }]);
+          if (t.give) E.applyEffects(s, [{ give: t.give }]);
+          if (t.do) E.applyEffects(s, t.do);
+          if (s.dropped && s.dropped.length) {
+            msg = '背包满了，' + s.dropped.map(itemName).join('、') + ' 没能拿。';
+          } else { msg = '交易完成：' + t.label; }
+          persist(); render();
+        });
       }
-      btn.onclick = () => choose(op);
-      const li = el('li'); li.appendChild(btn); ul.appendChild(li);
+      row.appendChild(btn);
+      wrap.appendChild(row);
     });
-    view.appendChild(ul);
   }
-}
 
-function esc(t) {
-  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-/* ---------- 背包 ---------- */
-function openBag(selected) {
-  layer.innerHTML = '';
-  const ov = el('div', 'overlay');
-  const box = el('div', 'box');
-  box.appendChild(el('h2', null, '背包 · ' + slotsUsed() + '/' + SLOTS));
-  const grid = el('div', 'grid');
-  const list = ORDER.filter(owned);
-  for (let i = 0; i < SLOTS; i++) {
-    const k = list[i];
-    const c = el('button', 'cell' + (k ? ' filled' : '') + (k === selected ? ' sel' : ''));
-    if (k) {
-      const n = s.items[k];
-      c.innerHTML = '<span>' + esc((ITEMS[k] || { name: k }).name) + (n > 1 ? '<br>' + n + ' 份' : '') + '</span>';
-      c.onclick = () => openBag(k);
-    } else {
-      c.textContent = '空';
-    }
-    grid.appendChild(c);
-  }
-  box.appendChild(grid);
-  const detail = el('div', 'detail');
-  const it = selected && ITEMS[selected] ? ITEMS[selected] : null;
-  if (it) {
-    detail.innerHTML = '<b>' + esc(it.name) + '</b>' + esc(it.desc);
-    if (it.type === 'use') {
-      const act = el('div', 'act');
-      const use = el('button', 'ghost', '使用（+10 理智）');
-      use.onclick = () => {
-        if (!owned(selected)) return;
-        s.sanity = Math.min(100, s.sanity + (it.heal || 10));
-        takeItem(selected);
-        save(); render(); openBag(null);
-      };
-      act.appendChild(use); detail.appendChild(act);
-    } else {
-      const act = el('div', 'act');
-      act.appendChild(el('span', null, '它还派不上用场，先留着。'));
-      detail.appendChild(act);
-    }
-  } else {
-    detail.textContent = '点一个格子查看物品。钥匙会占格子，用掉就没了。';
-  }
-  box.appendChild(detail);
-  const close = el('button', 'ghost close', '关上背包');
-  close.onclick = () => { layer.innerHTML = ''; };
-  box.appendChild(close);
-  ov.appendChild(box);
-  ov.onclick = e => { if (e.target === ov) layer.innerHTML = ''; };
-  layer.appendChild(ov);
-}
-
-function confirmReset() {
-  layer.innerHTML = '';
-  const ov = el('div', 'overlay');
-  const box = el('div', 'box');
-  box.appendChild(el('h2', null, '重新开始'));
-  box.appendChild(el('p', null, '清除当前进度并从前厅重新开始？'));
-  const act = el('div', 'act');
-  const yes = el('button', 'ghost', '确认重新开始');
-  yes.onclick = () => { s = fresh(); save(); layer.innerHTML = ''; render(); };
-  const no = el('button', 'ghost', '取消');
-  no.onclick = () => { layer.innerHTML = ''; };
-  act.appendChild(yes); act.style.marginTop = '14px';
-  box.appendChild(act);
-  const close = el('button', 'ghost close', '取消');
-  close.onclick = () => { layer.innerHTML = ''; };
-  box.appendChild(close);
-  ov.appendChild(box);
-  ov.onclick = e => { if (e.target === ov) layer.innerHTML = ''; };
-  layer.appendChild(ov);
-}
-
-
-/* ---------- 攻略：密码 32，内容全部从剧情数据现算 ---------- */
-const GUIDE_PASS = '32';
-
-function openGuideGate() {
-  layer.innerHTML = '';
-  const ov = el('div', 'overlay');
-  const box = el('div', 'box');
-  box.appendChild(el('h2', null, '攻略'));
-  box.appendChild(el('p', null, '这份攻略不是手写的：页数、条件、最短路线全部从剧情数据实时算出来，改剧情它就跟着变。'));
-  const input = document.createElement('input');
-  input.className = 'pw';
-  input.type = 'password';
-  input.placeholder = '输入密码';
-  input.inputMode = 'numeric';
-  box.appendChild(input);
-  const err = el('div', 'err');
-  box.appendChild(err);
-  const act = el('div', 'act');
-  act.style.marginTop = '14px';
-  function submit() {
-    if (input.value.trim() === GUIDE_PASS) {
-      layer.innerHTML = '';
-      renderGuide();
-    } else {
-      err.textContent = '密码错误，请重试。';
-      input.value = '';
-      input.focus();
-    }
-  }
-  const ok = el('button', 'ghost', '确认');
-  ok.onclick = submit;
-  const no = el('button', 'ghost', '取消');
-  no.onclick = () => { layer.innerHTML = ''; };
-  act.appendChild(ok);
-  act.appendChild(no);
-  box.appendChild(act);
-  input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-  ov.appendChild(box);
-  ov.onclick = e => { if (e.target === ov) layer.innerHTML = ''; };
-  layer.appendChild(ov);
-  setTimeout(() => input.focus(), 50);
-}
-
-function gRow(parent, html) {
-  const n = el('div', 'row');
-  n.innerHTML = html;
-  parent.appendChild(n);
-}
-
-function sanityTag(v) {
-  if (!v) return '';
-  return '<span class="d">' + (v > 0 ? '+' : '−') + Math.abs(v) + ' 理智</span>';
-}
-
-function giveName(k) {
-  return k === 'quest' ? '收集任务标记' : window.ANALYZE.itemName(k);
-}
-
-function renderGuide() {
-  const A = window.ANALYZE, S = window.STORY;
-  if (!A) return;
-  const pages = A.pages(), endings = A.endings(), missing = A.missing(), conds = A.conditions();
-  const search = A.search();
-  const routed = {};
-  search.routes.forEach(r => { routed[r.page] = true; });
-
-  layer.innerHTML = '';
-  const box = el('div', 'guide');
-  const wrap = el('div', 'wrap');
-
-  const bar = el('div', 'gbar');
-  bar.appendChild(el('span', null, '攻略 · 自动生成'));
-  const close = el('button', 'ghost', '关闭');
-  close.onclick = () => { layer.innerHTML = ''; };
-  bar.appendChild(close);
-  wrap.appendChild(bar);
-
-  wrap.appendChild(el('h1', null, 'Level 0 · 攻略'));
-  wrap.appendChild(el('p', 'g-note', '下面每个数字都是现算的：改剧情数据里的页、选项、道具，这里自动更新，不用再手写攻略。'));
-
-  wrap.appendChild(el('h3', null, '概览'));
-  gRow(wrap, '<b>规模</b> ' + pages.length + ' 页 · ' + endings.length + ' 个结局 · ' + missing.length + ' 个待续页');
-  gRow(wrap, '<b>可达</b> 从 P1 出发能走到 ' + search.reached.length + ' / ' + pages.length + ' 页');
-  gRow(wrap, '<b>待续</b> ' + (missing.length ? missing.map(p => 'P' + p).join('、') + '（走到会提示「未完待续」）' : '没有'));
-
-  wrap.appendChild(el('h3', null, '关键条件 · 自动推导'));
-  conds.forEach(c => {
-    const src = c.sources.length
-      ? c.sources.map(s => 'P' + s.page + '（' + s.via + '）').join('，')
-      : '剧情里还没有获取途径';
-    gRow(wrap, '<b>' + esc(c.label) + '</b> ← ' + esc(src));
-  });
-
-  wrap.appendChild(el('h3', null, '自动算路'));
-  search.routes.forEach(r => {
-    const d = el('div', 'route');
-    d.innerHTML = '<div><b>' + esc(r.label) + ' · P' + r.page + '</b>　' + (r.path.length - 1) + ' 步 · 结束时理智 ' + r.sanity + '</div>'
-      + '<div class="path">' + esc(r.path.map((p, i) => i === 0 ? 'P' + p : '—' + r.keys[i - 1] + '→ P' + p).join(' ')) + '</div>';
-    wrap.appendChild(d);
-  });
-  missing.filter(p => !routed[p]).forEach(p => {
-    gRow(wrap, '<b>P' + p + ' 暂时无路可走</b> ← ' + esc(A.needLabel('flashlight')));
-  });
-
-  wrap.appendChild(el('h3', null, '每页一览'));
-  pages.forEach(p => {
-    const d = S[p];
-    const pg = el('div', 'pg');
-    const head = el('div', 'pg-h');
-    head.innerHTML = '<b>P' + p + '</b> ' + esc(d.title) + sanityTag(d.sanity) + (d.ending ? ' <em>结局</em>' : '');
-    pg.appendChild(head);
-    if (d.grant) {
-      const g = el('div', 'o');
-      g.innerHTML = '<span class="n">到达自动获得：' + esc(giveName(d.grant)) + '</span>';
-      pg.appendChild(g);
-    }
-    (d.options || []).forEach(op => {
-      const o = el('div', 'o');
-      let extra = '';
-      if (op.need) extra += ' <span class="n">[需要' + esc(A.needLabel(op.need)) + ']</span>';
-      if (op.give) extra += ' <span class="n">[获得' + esc(giveName(op.give)) + ']</span>';
-      if (op.consume) extra += ' <span class="n">[消耗' + esc(giveName(op.consume)) + ']</span>';
-      if (op.flag) extra += ' <span class="n">[打标记]</span>';
-      o.innerHTML = '<span class="k">' + esc(op.key) + '</span>' + esc(op.text) + ' → ' + (op.to === p ? '原地领取' : 'P' + op.to) + extra;
-      pg.appendChild(o);
+  /* ---------- 背包 ---------- */
+  function openBag() {
+    overlayKind = 'bag';
+    $('ovTitle').textContent = '随身物品 · ' + bagUsed() + '/' + s.slots;
+    var body = $('ovBody');
+    body.innerHTML = '';
+    if (!bagUsed()) body.appendChild(el('div', 'note', '背包是空的。'));
+    Object.keys(s.items).forEach(function (id) {
+      var it = STORY.items[id] || { name: id };
+      var box = s.items[id];
+      var row = el('div', 'row');
+      var info = el('div', 'info');
+      info.appendChild(el('div', 'nm', it.name));
+      if (it.desc) info.appendChild(el('div', 'ds', it.desc));
+      row.appendChild(info);
+      var ct = box.remaining != null ? (box.remaining + (it.cap ? '/' + it.cap : '')) : ('×' + box.count);
+      row.appendChild(el('div', 'ct', ct));
+      if (it.use) {
+        var ub = el('button', null, '使用');
+        ub.addEventListener('click', function () {
+          var err = E.useItem(s, id);
+          if (!err) { msg = '使用了 ' + it.name + '。'; persist(); render(); openBag(); }
+        });
+        row.appendChild(ub);
+      }
+      var db = el('button', null, '丢弃');
+      db.addEventListener('click', function () {
+        delete s.items[id]; msg = '丢弃了 ' + it.name + '。'; persist(); render(); openBag();
+      });
+      row.appendChild(db);
+      body.appendChild(row);
     });
-    wrap.appendChild(pg);
+    showOverlay();
+  }
+
+  /* ---------- 攻略（密码 32，内容从数据现算） ---------- */
+  function openGuide() {
+    overlayKind = 'guide';
+    $('ovTitle').textContent = '攻略';
+    var body = $('ovBody');
+    body.innerHTML = '';
+    body.appendChild(el('div', 'note', '需要密码。'));
+    var pw = document.createElement('input');
+    pw.id = 'pw'; pw.type = 'password'; pw.placeholder = '密码';
+    body.appendChild(pw);
+    var err = el('div', 'err', '');
+    body.appendChild(err);
+    var go = el('button', null, '打开');
+    go.style.width = '100%';
+    go.addEventListener('click', function () {
+      if (pw.value === GUIDE_PASS) { renderGuide(); }
+      else { err.textContent = '密码错误，请重试。'; }
+    });
+    body.appendChild(go);
+    showOverlay();
+    setTimeout(function () { pw.focus(); }, 50);
+  }
+
+  function renderGuide() {
+    var body = $('ovBody');
+    body.innerHTML = '';
+    var pages = STORY.pages;
+    var ids = Object.keys(pages);
+    var todo = ids.filter(function (id) { return pages[id].status === 'todo'; });
+    body.appendChild(el('div', 'note',
+      '页数 ' + ids.length + ' · 结局 ' + Object.keys(STORY.endings).length +
+      ' · 背包 ' + STORY.config.inventory.size + ' 格 · 存档点 P15'));
+    body.appendChild(el('div', 'note',
+      '记号约定：p34a = 「在 P34 选过 A」，引擎会自动记录。\n' +
+      '工作：在 P32 连续工作，每工作一次工作次数 +1；P28 的「永久工作」需要 3 次。'));
+    body.appendChild(el('div', 'sec', '结局'));
+    Object.keys(STORY.endings).forEach(function (id) {
+      body.appendChild(el('div', 'li', STORY.endings[id].no + ' · ' + STORY.endings[id].title));
+    });
+    body.appendChild(el('div', 'sec', '关键条件'));
+    var seen = {};
+    ids.forEach(function (id) {
+      (pages[id].choices || []).forEach(function (c) {
+        if (c.hint && !seen[c.hint]) { seen[c.hint] = 1; body.appendChild(el('div', 'li', '· ' + c.hint)); }
+      });
+    });
+    body.appendChild(el('div', 'sec', '商店（' + (pages.P29.shop.trades || []).length + ' 笔交易）'));
+    (pages.P29.shop.trades || []).forEach(function (t) {
+      body.appendChild(el('div', 'li', '· ' + t.label));
+    });
+    body.appendChild(el('div', 'sec', '待续页'));
+    body.appendChild(el('div', 'li', todo.join('、')));
+  }
+
+  /* ---------- 弹层 ---------- */
+  function showOverlay() { $('overlay').className = 'on'; }
+  function closeOverlay() { $('overlay').className = ''; overlayKind = null; }
+
+  /* ---------- 事件 ---------- */
+  $('bagBtn').addEventListener('click', openBag);
+  $('guideBtn').addEventListener('click', openGuide);
+  $('restartBtn').addEventListener('click', function () {
+    if (confirm('清除当前进度，从前厅重新开始？')) start(true);
+  });
+  $('ovClose').addEventListener('click', closeOverlay);
+  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeOverlay(); });
+  document.addEventListener('keydown', function (e) {
+    if (overlayKind) return;
+    var k = e.key ? e.key.toUpperCase() : '';
+    if (/^[A-Z]$/.test(k)) pick(k);
   });
 
-  const back = el('button', 'ghost', '回到游戏');
-  back.style.marginTop = '8px';
-  back.onclick = () => { layer.innerHTML = ''; };
-  wrap.appendChild(back);
-
-  box.appendChild(wrap);
-  layer.appendChild(box);
-}
-
-document.addEventListener('keydown', e => { if (e.key === 'Escape') layer.innerHTML = ''; });
-document.getElementById('bagBtn').onclick = () => openBag(null);
-document.getElementById('reset').onclick = confirmReset;
-document.getElementById('guideBtn').onclick = openGuideGate;
-render();
+  start(false);
+})();
 </script>
 </body>
 </html>
